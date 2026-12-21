@@ -1,0 +1,1822 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EXAM PREP. — JEE Advanced 2028 | Mission 500</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            bgMain: '#080D1B',
+            bgPanel: '#14213A',
+            bgPanelLight: '#1A2B4B',
+            accentBlue: '#55A6FF',
+            accentCyan: '#54E1DC',
+            accentGold: '#D8B45A',
+            textLight: '#F1F5F9',
+            textMuted: '#94A3B8',
+          },
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+        },
+      },
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', sans-serif;
+      background-color: #080D1B;
+      color: #F1F5F9;
+    }
+    body.auth-locked {
+      overflow: hidden !important;
+      height: 100vh !important;
+      position: fixed;
+      width: 100%;
+    }
+    body.auth-unlocked {
+      overflow-x: hidden;
+      overflow-y: auto;
+      height: auto;
+      position: static;
+    }
+    .panel-card {
+      background: #14213A;
+      border: 1px solid rgba(85, 166, 255, 0.16);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.34);
+    }
+    .feature-box {
+      background: #14213A;
+      border: 1px solid rgba(85, 166, 255, 0.18);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .feature-box:hover {
+      transform: translateY(-3px);
+      border-color: #54E1DC;
+      box-shadow: 0 12px 28px rgba(84, 225, 220, 0.12);
+    }
+    .input-field {
+      background: #080D1B;
+      border: 1px solid rgba(85, 166, 255, 0.25);
+      color: #F1F5F9;
+    }
+    .input-field:focus {
+      outline: none;
+      border-color: #54E1DC;
+      box-shadow: 0 0 0 2px rgba(84, 225, 220, 0.2);
+    }
+    .glow-text { text-shadow: 0 0 24px rgba(84, 225, 220, 0.45); }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #080D1B; }
+    ::-webkit-scrollbar-thumb { background: #263E6B; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #55A6FF; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-up { animation: fadeUp 0.25s ease-out both; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; color: #000 !important; }
+      .panel-card { background: #fff !important; color: #000 !important; border: 1px solid #cbd5e1 !important; box-shadow: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-bgMain text-textLight auth-locked">
+
+  <!-- TOASTS -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[9999] flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
+
+  <!-- CONFIRM MODAL -->
+  <div id="confirm-modal" class="fixed inset-0 z-[9950] hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="panel-card rounded-2xl max-w-md w-full p-6 fade-up">
+      <h3 id="confirm-title" class="text-lg font-bold text-white mb-2">Confirm Action</h3>
+      <p id="confirm-message" class="text-sm text-textMuted mb-6">Are you sure?</p>
+      <div class="flex justify-end gap-3">
+        <button id="confirm-cancel" type="button" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-medium">Cancel</button>
+        <button id="confirm-ok" type="button" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-sm font-semibold">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GENERIC MODAL -->
+  <div id="generic-modal" class="fixed inset-0 z-[9920] hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="panel-card rounded-2xl w-full max-w-lg p-6 my-auto fade-up">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="modal-heading" class="text-lg font-bold text-white">Modal</h3>
+        <button type="button" onclick="closeGenericModal()" class="p-1.5 rounded-lg hover:bg-slate-800 text-textMuted">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="modal-content"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 1. STRICT AUTHENTICATION LOCK (NO SCROLL BYPASS)                      -->
+  <!-- ===================================================================== -->
+  <section id="auth-gate" class="fixed inset-0 z-[9000] bg-bgMain overflow-y-auto flex items-center justify-center p-4">
+    <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(85,166,255,0.14),transparent_55%),radial-gradient(circle_at_bottom_left,rgba(84,225,220,0.10),transparent_55%)] pointer-events-none"></div>
+    <div class="panel-card rounded-3xl w-full max-w-lg p-6 sm:p-8 relative z-10 fade-up my-auto">
+      <div class="text-center mb-6">
+        <div class="inline-flex items-center gap-2.5 text-2xl sm:text-3xl font-extrabold tracking-tight glow-text">
+          <i data-lucide="target" class="w-8 h-8 text-accentCyan"></i>
+          <span>EXAM <span class="text-accentCyan">PREP.</span></span>
+        </div>
+        <p class="text-xs font-semibold tracking-widest uppercase text-accentGold mt-1.5">
+          JEE Advanced 2028 • Mission 500 • AIR &lt; 500
+        </p>
+        <p class="text-xs text-textMuted mt-2">
+          Strict Auth Gate — Sign in to unlock your study dashboard.
+        </p>
+      </div>
+
+      <div id="auth-status-banner" class="hidden mb-4 p-3.5 rounded-xl text-xs border"></div>
+
+      <div id="auth-tabs" class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-bgMain border border-slate-800 mb-5">
+        <button id="tab-login" type="button" onclick="setAuthMode('login')" class="py-2 rounded-lg text-sm font-semibold bg-accentBlue text-white transition">Login</button>
+        <button id="tab-register" type="button" onclick="setAuthMode('register')" class="py-2 rounded-lg text-sm font-semibold text-textMuted hover:text-white transition">Register</button>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <form id="login-form" onsubmit="handleLoginSubmit(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-medium text-textMuted mb-1">Registered Email</label>
+          <input type="email" id="login-email" required placeholder="student@jeeprep.in" class="input-field w-full rounded-xl px-4 py-2.5 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-textMuted mb-1">Password</label>
+          <input type="password" id="login-password" required placeholder="••••••••" class="input-field w-full rounded-xl px-4 py-2.5 text-sm" />
+        </div>
+        <div class="flex items-center justify-between text-xs">
+          <label class="flex items-center gap-2 text-textMuted cursor-pointer">
+            <input type="checkbox" id="login-remember" checked class="rounded border-slate-700 accent-accentCyan" />
+            Keep session active
+          </label>
+          <button type="button" onclick="setAuthMode('forgot')" class="font-semibold text-accentCyan hover:underline">
+            Forgot Password?
+          </button>
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-accentBlue to-accentCyan text-slate-950 font-bold text-sm hover:opacity-95 transition shadow-lg">
+          Login to Workspace
+        </button>
+
+        <!-- Demo Credentials Card -->
+        <div class="pt-3 border-t border-slate-800/90">
+          <div class="flex items-center justify-between gap-2 bg-bgMain/80 border border-slate-800 rounded-xl p-3">
+            <div class="text-[11px] text-textMuted leading-snug">
+              <span class="font-bold text-accentGold block">Approved Demo Student Account</span>
+              <span>Email: <code class="text-accentCyan">student@jeeprep.in</code> • Pass: <code class="text-accentCyan">student123</code></span>
+            </div>
+            <button type="button" onclick="fillDemoStudent()" class="shrink-0 px-3 py-1.5 rounded-lg bg-accentBlue/20 hover:bg-accentBlue/30 border border-accentBlue/40 text-accentBlue text-xs font-semibold transition">
+              Fill Demo
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <!-- REGISTER FORM -->
+      <form id="register-form" onsubmit="handleRegisterSubmit(event)" class="hidden space-y-3.5">
+        <div class="p-3 rounded-xl bg-accentGold/10 border border-accentGold/30 text-xs text-amber-200">
+          New registrations start as <strong class="text-accentGold">Pending</strong> approval until approved in the Admin Panel.
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-textMuted mb-1">Full Name</label>
+          <input type="text" id="reg-name" required placeholder="e.g. Riya Verma" class="input-field w-full rounded-xl px-4 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-textMuted mb-1">Email Address</label>
+          <input type="email" id="reg-email" required placeholder="riya@jeeprep.in" class="input-field w-full rounded-xl px-4 py-2 text-sm" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-textMuted mb-1">Password</label>
+            <input type="password" id="reg-password" required minlength="4" placeholder="Min 4 chars" class="input-field w-full rounded-xl px-4 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-textMuted mb-1">Confirm Password</label>
+            <input type="password" id="reg-confirm" required minlength="4" placeholder="Repeat password" class="input-field w-full rounded-xl px-4 py-2 text-sm" />
+          </div>
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-accentCyan to-accentGold text-slate-950 font-bold text-sm hover:opacity-95 transition shadow-lg">
+          Register Account
+        </button>
+      </form>
+
+      <!-- FORGOT PASSWORD + RESET WITH OTP -->
+      <div id="forgot-panel" class="hidden space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-accentCyan flex items-center gap-1.5">
+            <i data-lucide="key-round" class="w-4 h-4"></i> Password Recovery
+          </h3>
+          <button type="button" onclick="setAuthMode('login')" class="text-xs font-semibold text-textMuted hover:text-white">
+            ← Back to Login
+          </button>
+        </div>
+
+        <!-- Admin Availability Time Window -->
+        <div class="p-3.5 rounded-xl bg-accentGold/10 border border-accentGold/40 text-xs flex items-start gap-2.5">
+          <i data-lucide="clock" class="w-4 h-4 text-accentGold shrink-0 mt-0.5"></i>
+          <div>
+            <p class="font-bold text-accentGold">Admin Availability Time Window</p>
+            <p id="forgot-admin-window-text" class="text-amber-100 mt-0.5">Loading time window...</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-bgMain border border-slate-800">
+          <button id="fp-tab-req" type="button" onclick="setForgotSubTab('req')" class="py-1.5 rounded-lg text-xs font-bold bg-accentBlue text-white">Request Reset</button>
+          <button id="fp-tab-otp" type="button" onclick="setForgotSubTab('otp')" class="py-1.5 rounded-lg text-xs font-bold text-textMuted hover:text-white">Reset with OTP</button>
+        </div>
+
+        <!-- Sub-tab 1: Request Reset -->
+        <form id="fp-form-req" onsubmit="handleForgotRequestSubmit(event)" class="p-4 rounded-2xl bg-bgMain/80 border border-slate-800 space-y-3">
+          <div>
+            <label class="block text-xs text-textMuted mb-1">Registered Email / Student ID</label>
+            <input type="text" id="fp-email-input" required placeholder="student@jeeprep.in or STU-2028-..." class="input-field w-full rounded-xl px-3.5 py-2 text-sm" />
+          </div>
+          <button type="submit" class="w-full py-2 rounded-xl bg-accentBlue hover:bg-blue-500 text-white font-semibold text-xs sm:text-sm transition">
+            Send Reset Request to Admin
+          </button>
+          <div id="fp-request-status" class="hidden text-xs p-2.5 rounded-xl bg-bgPanel border border-slate-700/80 text-textLight"></div>
+        </form>
+
+        <!-- Sub-tab 2: Reset with OTP -->
+        <form id="fp-form-otp" onsubmit="handleForgotVerifySubmit(event)" class="hidden p-4 rounded-2xl bg-bgMain/80 border border-slate-800 space-y-3">
+          <div>
+            <label class="block text-xs text-textMuted mb-1">Account Email</label>
+            <input type="email" id="fp-verify-email" required placeholder="student@jeeprep.in" class="input-field w-full rounded-xl px-3.5 py-2 text-sm" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-textMuted mb-1">6-Digit OTP</label>
+              <input type="text" id="fp-verify-otp" required maxlength="6" pattern="[0-9]{6}" placeholder="123456" class="input-field w-full rounded-xl px-3.5 py-2 text-sm font-mono tracking-widest" />
+            </div>
+            <div>
+              <label class="block text-xs text-textMuted mb-1">New Password</label>
+              <input type="password" id="fp-verify-password" required minlength="4" placeholder="New password" class="input-field w-full rounded-xl px-3.5 py-2 text-sm" />
+            </div>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-accentCyan to-accentGold text-slate-950 font-bold text-xs sm:text-sm hover:opacity-95 transition">
+            Update Password with OTP
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 2. MAIN APP SHELL (HIDDEN UNTIL LOGIN)                                -->
+  <!-- ===================================================================== -->
+  <div id="app-shell" style="display: none;" class="min-h-screen flex">
+    <div id="sidebar-backdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-black/70 z-40 hidden lg:hidden no-print"></div>
+
+    <!-- COLLAPSIBLE THREE-LINE SIDEBAR -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-50 w-72 bg-[#0B1326] border-r border-slate-800/90 transform -translate-x-full lg:translate-x-0 transition-transform duration-300 flex flex-col no-print shrink-0">
+      <div class="p-4 border-b border-slate-800/90 flex items-center justify-between">
+        <button type="button" onclick="navigateTo('dashboard')" class="flex items-center gap-2 font-extrabold text-lg">
+          <i data-lucide="target" class="w-6 h-6 text-accentCyan"></i>
+          <span>EXAM <span class="text-accentCyan">PREP.</span></span>
+        </button>
+        <button type="button" onclick="toggleSidebar(false)" class="lg:hidden p-1.5 rounded-lg hover:bg-slate-800 text-textMuted">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <nav id="sidebar-modules" class="flex-1 overflow-y-auto p-3 space-y-1 text-sm"></nav>
+
+      <!-- Admin Panel Pinned at Very Bottom -->
+      <div class="p-3 border-t border-slate-800/90 space-y-2 bg-[#080D1B]/70">
+        <button id="sidebar-admin-btn" type="button" onclick="navigateTo('admin')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-bold border transition">
+          <span class="flex items-center gap-2.5">
+            <i data-lucide="shield-check" class="w-4 h-4 text-accentGold"></i>
+            <span>Admin Panel (Admin Only)</span>
+          </span>
+          <span id="admin-badge-count" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-accentGold/20 text-accentGold">LOCKED</span>
+        </button>
+        <button type="button" onclick="logoutStudent()" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-red-400 hover:bg-red-500/10 text-xs font-semibold transition">
+          <i data-lucide="log-out" class="w-4 h-4"></i>
+          Logout Session
+        </button>
+      </div>
+    </aside>
+
+    <!-- CONTENT AREA -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="sticky top-0 z-30 h-16 bg-bgMain/90 backdrop-blur-md border-b border-slate-800/90 px-4 sm:px-6 flex items-center justify-between gap-2 no-print">
+        <div class="flex items-center gap-3 min-w-0">
+          <button type="button" onclick="toggleSidebar(true)" aria-label="Toggle Menu" class="p-2 rounded-xl bg-bgPanel hover:bg-bgPanelLight text-textLight border border-slate-700/60 transition">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+          <div class="min-w-0">
+            <h1 id="topbar-title" class="text-base sm:text-lg font-bold truncate">Mission Dashboard</h1>
+            <p class="text-[11px] text-accentGold hidden sm:block">JEE ADVANCED 2028 • MISSION 500 • AIR &lt; 500</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 sm:gap-3">
+          <select id="global-pcm-filter" onchange="subjectFilter=this.value; navigateTo(activeModule)" class="hidden md:block input-field rounded-xl px-2.5 py-1.5 text-xs font-semibold">
+            <option value="All">All (PCM)</option>
+            <option value="Physics">Physics</option>
+            <option value="Chemistry">Chemistry</option>
+            <option value="Maths">Maths</option>
+          </select>
+          <div class="text-right hidden sm:block">
+            <p id="topbar-student-name" class="text-xs font-bold text-white leading-tight">Student</p>
+            <p id="topbar-student-meta" class="text-[10px] font-mono text-accentCyan">APPROVED</p>
+          </div>
+          <div id="topbar-avatar" class="w-9 h-9 rounded-xl bg-gradient-to-br from-accentBlue to-accentCyan text-slate-950 font-extrabold text-sm flex items-center justify-center shrink-0">S</div>
+          <button type="button" onclick="logoutStudent()" title="Logout" class="p-2 rounded-xl bg-red-500/15 hover:bg-red-500/25 text-red-400 border border-red-500/30 transition">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </header>
+
+      <main id="module-container" class="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto space-y-6"></main>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // STORAGE KEYS & MODULE DEFINITIONS
+    // =========================================================================
+    const STORAGE_KEYS = {
+      ACCOUNTS: 'examprep2028_accounts_v4',
+      REMOVED: 'examprep2028_removed_v4',
+      SESSION: 'examprep2028_session_v4',
+      ADMIN_PASS: 'examprep2028_admin_pass_v4',
+      RESET_REQS: 'examprep2028_reset_requests_v4',
+      ADMIN_WINDOW: 'examprep2028_admin_window_v4',
+      MESSAGES: 'examprep2028_admin_messages_v4',
+    };
+    const DEFAULT_ADMIN_PASS = 'ADMIN2028';
+    const SUBJECTS = ['Physics', 'Chemistry', 'Maths'];
+
+    const CORE_MODULES = [
+      { id: 'dashboard', label: 'Mission Dashboard', icon: 'layout-dashboard', desc: 'Overview & all feature boxes', color: '#54E1DC' },
+      { id: 'class11', label: 'Class 11 Tracker', icon: 'book-open', desc: 'Separate PCM syllabus tracker', color: '#55A6FF' },
+      { id: 'class12', label: 'Class 12 Tracker', icon: 'graduation-cap', desc: 'Separate PCM syllabus tracker', color: '#54E1DC' },
+      { id: 'lectures', label: 'Lecture Manager', icon: 'video', desc: 'Completed & backlog lectures', color: '#55A6FF' },
+      { id: 'dpps', label: 'DPP Manager', icon: 'file-check-2', desc: 'Daily Practice Problems (PCM)', color: '#54E1DC' },
+      { id: 'pyqs', label: 'PYQ Tracker', icon: 'list-checks', desc: 'JEE Main & Adv archives', color: '#D8B45A' },
+      { id: 'planner', label: 'Smart Planner', icon: 'calendar-clock', desc: 'Daily priority task list', color: '#55A6FF' },
+      { id: 'backlog', label: 'Backlog Calculator', icon: 'alert-triangle', desc: 'PCM backlog hours & recovery', color: '#D8B45A' },
+      { id: 'revisions', label: 'Revision Manager', icon: 'repeat', desc: 'Spaced revision cycles (PCM)', color: '#54E1DC' },
+      { id: 'formulas', label: 'Formula Bank', icon: 'sigma', desc: 'Searchable PCM formula sheets', color: '#55A6FF' },
+      { id: 'errors', label: 'Error Notebook', icon: 'bug', desc: 'Mistakes & fixes log (PCM)', color: '#D8B45A' },
+      { id: 'dependencies', label: 'Chapter Dependency Map', icon: 'git-branch', desc: 'Prerequisite flow by subject', color: '#54E1DC' },
+      { id: 'heatmap', label: 'Study Heatmap', icon: 'grid-3x3', desc: '28-day consistency grid', color: '#55A6FF' },
+      { id: 'tests', label: 'Test Manager', icon: 'clipboard-list', desc: 'Mock test PCM breakdown', color: '#D8B45A' },
+      { id: 'analytics', label: 'Analytics', icon: 'line-chart', desc: 'Chart.js PCM mastery graphs', color: '#54E1DC' },
+      { id: 'reports', label: 'Reports', icon: 'printer', desc: 'Printable progress summary', color: '#55A6FF' },
+      { id: 'backup', label: 'Backup & Restore', icon: 'database-backup', desc: 'Export / Import JSON data', color: '#D8B45A' },
+    ];
+
+    let activeStudent = null;
+    let studentData = null;
+    let activeModule = 'dashboard';
+    let subjectFilter = 'All';
+    let formulaSearch = '';
+    let adminUnlocked = false;
+    let adminTab = 'active';
+    let chartInstances = {};
+
+    const uid = () => 'id_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+    const todayISO = () => new Date().toISOString().split('T')[0];
+
+    function escapeHTML(str) {
+      return String(str ?? '').replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+      }[m]));
+    }
+
+    function readJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch { return fallback; }
+    }
+    function writeJSON(key, val) {
+      localStorage.setItem(key, JSON.stringify(val));
+    }
+
+    function subjectBadge(subj) {
+      if (subj === 'Physics') return '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#55A6FF]/20 text-[#55A6FF] border border-[#55A6FF]/30">Physics</span>';
+      if (subj === 'Chemistry') return '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#54E1DC]/20 text-[#54E1DC] border border-[#54E1DC]/30">Chemistry</span>';
+      return '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#D8B45A]/20 text-[#D8B45A] border border-[#D8B45A]/30">Maths</span>';
+    }
+
+    function renderSubjectFilterBar(mod) {
+      return `
+        <div class="flex flex-wrap gap-2">
+          ${['All', 'Physics', 'Chemistry', 'Maths'].map((s) => {
+            const active = subjectFilter === s;
+            return `<button type="button" onclick="subjectFilter='${s}'; document.getElementById('global-pcm-filter').value='${s}'; navigateTo('${mod}')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold border transition ${
+              active
+                ? (s === 'Physics' ? 'bg-[#55A6FF] text-slate-950 border-[#55A6FF]'
+                  : s === 'Chemistry' ? 'bg-[#54E1DC] text-slate-950 border-[#54E1DC]'
+                  : s === 'Maths' ? 'bg-[#D8B45A] text-slate-950 border-[#D8B45A]'
+                  : 'bg-white text-slate-950 border-white')
+                : 'bg-bgMain text-textMuted border-slate-700 hover:text-white'
+            }">${s}</button>`;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function showToast(msg, type = 'success') {
+      const wrap = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const tone = type === 'error'
+        ? 'bg-red-600/95 border-red-400 text-white'
+        : type === 'info'
+          ? 'bg-accentBlue/95 border-blue-300 text-slate-950'
+          : 'bg-emerald-600/95 border-emerald-300 text-white';
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl border text-xs sm:text-sm font-semibold shadow-xl fade-up ${tone}`;
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s'; setTimeout(() => el.remove(), 260); }, 2800);
+    }
+
+    function openConfirmDialog(title, message, onYes) {
+      const modal = document.getElementById('confirm-modal');
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      modal.classList.remove('hidden'); modal.classList.add('flex');
+      const close = () => { modal.classList.add('hidden'); modal.classList.remove('flex'); };
+      document.getElementById('confirm-cancel').onclick = close;
+      document.getElementById('confirm-ok').onclick = () => { close(); onYes(); };
+    }
+
+    function openGenericModal(heading, bodyHtml) {
+      document.getElementById('modal-heading').textContent = heading;
+      document.getElementById('modal-content').innerHTML = bodyHtml;
+      const m = document.getElementById('generic-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+      lucide.createIcons();
+    }
+    function closeGenericModal() {
+      const m = document.getElementById('generic-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+
+    function getAdminPassword() {
+      let p = localStorage.getItem(STORAGE_KEYS.ADMIN_PASS);
+      if (!p) { p = DEFAULT_ADMIN_PASS; localStorage.setItem(STORAGE_KEYS.ADMIN_PASS, p); }
+      return p;
+    }
+    function getAdminWindow() {
+      return readJSON(STORAGE_KEYS.ADMIN_WINDOW, { start: '19:00', end: '22:00' });
+    }
+    function formatTime12(hhmm) {
+      if (!hhmm || !hhmm.includes(':')) return hhmm || '';
+      const [hStr, mStr] = hhmm.split(':');
+      let h = Number(hStr);
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      return `${h}:${mStr} ${ampm}`;
+    }
+    function updateForgotAdminWindowBanner() {
+      const w = getAdminWindow();
+      const el = document.getElementById('forgot-admin-window-text');
+      if (el) el.innerHTML = `Admin is available daily between <strong class="text-white">${formatTime12(w.start)}</strong> and <strong class="text-white">${formatTime12(w.end)}</strong> to review OTP &amp; password reset requests.`;
+    }
+
+    function createInitialStudentData() {
+      const t = todayISO();
+      return {
+        chapters11: [
+          { id: uid(), subject: 'Physics', name: 'Kinematics & Laws of Motion', progress: 85 },
+          { id: uid(), subject: 'Physics', name: 'Rotational Mechanics', progress: 60 },
+          { id: uid(), subject: 'Chemistry', name: 'Atomic Structure', progress: 75 },
+          { id: uid(), subject: 'Chemistry', name: 'Chemical Bonding', progress: 65 },
+          { id: uid(), subject: 'Maths', name: 'Quadratic Equations', progress: 80 },
+          { id: uid(), subject: 'Maths', name: 'Trigonometry & Straight Lines', progress: 70 },
+        ],
+        chapters12: [
+          { id: uid(), subject: 'Physics', name: 'Electrostatics & Capacitance', progress: 55 },
+          { id: uid(), subject: 'Chemistry', name: 'Electrochemistry & Kinetics', progress: 50 },
+          { id: uid(), subject: 'Maths', name: 'Definite Integration', progress: 45 },
+        ],
+        lectures: [
+          { id: uid(), subject: 'Physics', title: 'Gauss Law & Electric Flux', status: 'Completed', hours: 1.5 },
+          { id: uid(), subject: 'Chemistry', title: 'Nernst Equation Numericals', status: 'Backlog', hours: 2 },
+          { id: uid(), subject: 'Maths', title: 'Definite Integral Properties', status: 'Backlog', hours: 1.5 },
+        ],
+        dpps: [
+          { id: uid(), subject: 'Physics', title: 'DPP #14 — Capacitors', solved: 18, total: 20 },
+          { id: uid(), subject: 'Chemistry', title: 'DPP #09 — Chemical Kinetics', solved: 12, total: 15 },
+          { id: uid(), subject: 'Maths', title: 'DPP #11 — Integration', solved: 10, total: 15 },
+        ],
+        pyqs: [
+          { id: uid(), exam: 'JEE Advanced', subject: 'Physics', chapter: 'Rotational Motion', solved: 14, total: 20 },
+          { id: uid(), exam: 'JEE Main', subject: 'Chemistry', chapter: 'Chemical Bonding', solved: 22, total: 25 },
+          { id: uid(), exam: 'JEE Advanced', subject: 'Maths', chapter: 'Matrices & Determinants', solved: 16, total: 20 },
+        ],
+        tasks: [
+          { id: uid(), subject: 'Physics', title: 'Solve 20 Electrostatics PYQs', done: false },
+          { id: uid(), subject: 'Chemistry', title: 'Revise Periodic Trends notes', done: true },
+          { id: uid(), subject: 'Maths', title: 'Complete 15 Integration Qs', done: false },
+        ],
+        revisions: [
+          { id: uid(), subject: 'Physics', chapter: 'Rotational Mechanics', cycle: 'Rev 2 (7d)', confidence: 78, done: false },
+          { id: uid(), subject: 'Chemistry', chapter: 'Aldehydes & Ketones', cycle: 'Rev 1 (3d)', confidence: 66, done: false },
+          { id: uid(), subject: 'Maths', chapter: 'Limits & Continuity', cycle: 'Rev 2 (7d)', confidence: 82, done: true },
+        ],
+        formulas: [
+          { id: uid(), subject: 'Physics', title: 'Moment of Inertia (Solid Sphere)', formula: 'I = (2/5) MR²' },
+          { id: uid(), subject: 'Chemistry', title: 'Nernst Equation (298 K)', formula: 'E = E° - (0.0591/n) log Q' },
+          { id: uid(), subject: 'Maths', title: 'Sum of Squares (1 to n)', formula: 'Σn² = n(n+1)(2n+1)/6' },
+        ],
+        errors: [
+          { id: uid(), subject: 'Physics', topic: 'Capacitors', mistake: 'Missed series/parallel equivalent step', fix: 'Redraw circuit nodes first' },
+          { id: uid(), subject: 'Chemistry', topic: 'Electrochemistry', mistake: 'Wrong value of n in Nernst eq', fix: 'Balance half-cell e⁻ transfer' },
+          { id: uid(), subject: 'Maths', topic: 'Definite Integrals', mistake: 'Forgot to split modulus limit', fix: 'Draw sign chart before integrating' },
+        ],
+        dependencies: [
+          { id: uid(), subject: 'Physics', prereq: 'Vectors & Calculus', target: 'Electrostatics & Flux', note: 'Required for line/surface integrals' },
+          { id: uid(), subject: 'Chemistry', prereq: 'Mole Concept', target: 'Electrochemistry', note: 'Needed for Faraday laws' },
+          { id: uid(), subject: 'Maths', prereq: 'Functions & Graphs', target: 'Definite Integration', note: 'Needed for area & modulus splits' },
+        ],
+        tests: [
+          { id: uid(), name: 'Full Mock #01', physics: 74, chemistry: 68, maths: 72, maxScore: 300, date: t },
+          { id: uid(), name: 'Part Test #02', physics: 82, chemistry: 76, maths: 80, maxScore: 300, date: t },
+        ],
+        studyLogs: { [t]: 5 },
+      };
+    }
+
+    function seedDefaultsIfEmpty() {
+      getAdminPassword();
+      const accounts = readJSON(STORAGE_KEYS.ACCOUNTS, []);
+      const demoEmail = 'student@jeeprep.in';
+      if (!accounts.some((a) => a.email === demoEmail)) {
+        const demoId = 'STU-2028-1001';
+        accounts.push({
+          studentId: demoId,
+          name: 'Aarav Sharma',
+          email: demoEmail,
+          password: 'student123',
+          status: 'approved',
+          joinedAt: '2026-06-01',
+          lastActive: todayISO(),
+        });
+        writeJSON(STORAGE_KEYS.ACCOUNTS, accounts);
+        if (!localStorage.getItem('examprep2028_data_' + demoId)) {
+          writeJSON('examprep2028_data_' + demoId, createInitialStudentData());
+        }
+      }
+      const msgs = readJSON(STORAGE_KEYS.MESSAGES, []);
+      if (msgs.length === 0) {
+        msgs.push({
+          id: uid(),
+          targetType: 'all',
+          targetEmail: 'ALL',
+          targetName: 'All Students',
+          text: 'Welcome to EXAM PREP. (Mission 500)! Keep Physics, Chemistry, and Maths balanced every day.',
+          sentAt: todayISO() + ' 09:00',
+        });
+        writeJSON(STORAGE_KEYS.MESSAGES, msgs);
+      }
+    }
+
+    function loadStudentWorkspaceData(studentId) {
+      const existing = readJSON('examprep2028_data_' + studentId, null);
+      if (existing) return existing;
+      const fresh = createInitialStudentData();
+      writeJSON('examprep2028_data_' + studentId, fresh);
+      return fresh;
+    }
+
+    function saveStudentWorkspaceData() {
+      if (!activeStudent || !studentData) return;
+      writeJSON('examprep2028_data_' + activeStudent.studentId, studentData);
+      const accounts = readJSON(STORAGE_KEYS.ACCOUNTS, []);
+      const idx = accounts.findIndex((a) => a.studentId === activeStudent.studentId);
+      if (idx !== -1) { accounts[idx].lastActive = todayISO(); writeJSON(STORAGE_KEYS.ACCOUNTS, accounts); }
+    }
+
+    function recordDailyStudyActivity(points = 1) {
+      if (!studentData) return;
+      const d = todayISO();
+      studentData.studyLogs = studentData.studyLogs || {};
+      studentData.studyLogs[d] = (studentData.studyLogs[d] || 0) + points;
+      saveStudentWorkspaceData();
+    }
+
+    // =========================================================================
+    // AUTH LOGIC
+    // =========================================================================
+    function enforceStrictAuthLock(locked) {
+      const gate = document.getElementById('auth-gate');
+      const shell = document.getElementById('app-shell');
+      if (locked) {
+        document.body.classList.remove('auth-unlocked');
+        document.body.classList.add('auth-locked');
+        gate.classList.remove('hidden');
+        shell.style.display = 'none';
+      } else {
+        document.body.classList.remove('auth-locked');
+        document.body.classList.add('auth-unlocked');
+        gate.classList.add('hidden');
+        shell.style.display = 'flex';
+      }
+    }
+
+    function showAuthBanner(msg, tone = 'warn') {
+      const b = document.getElementById('auth-status-banner');
+      b.classList.remove('hidden');
+      b.className = `mb-4 p-3.5 rounded-xl text-xs border ${
+        tone === 'error' ? 'bg-red-500/15 border-red-500/40 text-red-300'
+        : tone === 'success' ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
+        : 'bg-accentGold/15 border-accentGold/40 text-amber-200'
+      }`;
+      b.textContent = msg;
+    }
+
+    function setAuthMode(mode) {
+      const tabs = document.getElementById('auth-tabs');
+      const lf = document.getElementById('login-form');
+      const rf = document.getElementById('register-form');
+      const fp = document.getElementById('forgot-panel');
+      lf.classList.add('hidden'); rf.classList.add('hidden'); fp.classList.add('hidden');
+      if (mode === 'login') {
+        tabs.classList.remove('hidden'); lf.classList.remove('hidden');
+        document.getElementById('tab-login').className = 'py-2 rounded-lg text-sm font-semibold bg-accentBlue text-white';
+        document.getElementById('tab-register').className = 'py-2 rounded-lg text-sm font-semibold text-textMuted hover:text-white';
+      } else if (mode === 'register') {
+        tabs.classList.remove('hidden'); rf.classList.remove('hidden');
+        document.getElementById('tab-register').className = 'py-2 rounded-lg text-sm font-semibold bg-accentCyan text-slate-950';
+        document.getElementById('tab-login').className = 'py-2 rounded-lg text-sm font-semibold text-textMuted hover:text-white';
+      } else {
+        tabs.classList.add('hidden'); fp.classList.remove('hidden');
+        updateForgotAdminWindowBanner();
+        setForgotSubTab('req');
+      }
+      lucide.createIcons();
+    }
+
+    function setForgotSubTab(which) {
+      const r = document.getElementById('fp-form-req');
+      const o = document.getElementById('fp-form-otp');
+      const tr = document.getElementById('fp-tab-req');
+      const to = document.getElementById('fp-tab-otp');
+      if (which === 'req') {
+        r.classList.remove('hidden'); o.classList.add('hidden');
+        tr.className = 'py-1.5 rounded-lg text-xs font-bold bg-accentBlue text-white';
+        to.className = 'py-1.5 rounded-lg text-xs font-bold text-textMuted hover:text-white';
+      } else {
+        r.classList.add('hidden'); o.classList.remove('hidden');
+        to.className = 'py-1.5 rounded-lg text-xs font-bold bg-accentCyan text-slate-950';
+        tr.className = 'py-1.5 rounded-lg text-xs font-bold text-textMuted hover:text-white';
+      }
+    }
+
+    function fillDemoStudent() {
+      document.getElementById('login-email').value = 'student@jeeprep.in';
+      document.getElementById('login-password').value = 'student123';
+      showToast('Demo credentials filled', 'info');
+    }
+
+    function handleRegisterSubmit(e) {
+      e.preventDefault();
+      const name = document.getElementById('reg-name').value.trim();
+      const email = document.getElementById('reg-email').value.trim().toLowerCase();
+      const password = document.getElementById('reg-password').value;
+      const confirm = document.getElementById('reg-confirm').value;
+      if (password !== confirm) return showToast('Passwords do not match!', 'error');
+
+      const accounts = readJSON(STORAGE_KEYS.ACCOUNTS, []);
+      const removed = readJSON(STORAGE_KEYS.REMOVED, []);
+      if (accounts.some((a) => a.email.toLowerCase() === email)) return showToast('Email already registered!', 'error');
+      if (removed.some((a) => a.email.toLowerCase() === email)) return showAuthBanner('This account was removed by Admin. Ask Admin to restore it.', 'error');
+
+      const st = {
+        studentId: 'STU-2028-' + Math.floor(1000 + Math.random() * 9000),
+        name, email, password,
+        status: 'pending',
+        joinedAt: todayISO(),
+        lastActive: todayISO(),
+      };
+      accounts.push(st);
+      writeJSON(STORAGE_KEYS.ACCOUNTS, accounts);
+      writeJSON('examprep2028_data_' + st.studentId, createInitialStudentData());
+      document.getElementById('register-form').reset();
+      setAuthMode('login');
+      showAuthBanner(`Registered "${name}" (${st.studentId}) as PENDING. Ask Admin to approve in Admin Panel.`, 'warn');
+      showToast('Registered as Pending approval', 'info');
+    }
+
+    function handleLoginSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value.trim().toLowerCase();
+      const password = document.getElementById('login-password').value;
+      const remember = document.getElementById('login-remember').checked;
+
+      const removed = readJSON(STORAGE_KEYS.REMOVED, []);
+      const rem = removed.find((a) => a.email.toLowerCase() === email);
+      if (rem) return showAuthBanner(`Account removed on ${rem.removedAt || 'earlier date'}. Contact Admin to restore.`, 'error');
+
+      const accounts = readJSON(STORAGE_KEYS.ACCOUNTS, []);
+      const user = accounts.find((a) => a.email.toLowerCase() === email && a.password === password);
+      if (!user) return showAuthBanner('Invalid email or password.', 'error');
+
+      const st = (user.status || 'pending').toLowerCase();
+      if (st === 'pending') return showAuthBanner('Account Status: PENDING APPROVAL. Wait for Admin approval.', 'warn');
+      if (st === 'suspended') return showAuthBanner('Account Status: SUSPENDED by Admin.', 'error');
+
+      activeStudent = user;
+      studentData = loadStudentWorkspaceData(user.studentId);
+      const sess = { studentId: user.studentId, email: user.email };
+      if (remember) localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(sess));
+      else sessionStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(sess));
+
+      mountAuthenticatedWorkspace();
+      showToast(`Welcome, ${user.name}!`);
+    }
+
+    function handleForgotRequestSubmit(e) {
+      e.preventDefault();
+      const q = document.getElementById('fp-email-input').value.trim().toLowerCase();
+      const accounts = readJSON(STORAGE_KEYS.ACCOUNTS, []);
+      const st = accounts.find((a) => a.email.toLowerCase() === q || a.studentId.toLowerCase() === q);
+      const box = document.getElementById('fp-request-status');
+      box.classList.remove('hidden');
+      if (!st) {
+        box.innerHTML = `<span class="text-red-400 font-semibold">No active account found for "${escapeHTML(q)}".</span>`;
+        return;
+      }
+      const reqs = readJSON(STORAGE_KEYS.RESET_REQS, []);
+      let ex = reqs.find((r) => r.email.toLowerCase() === st.email.toLowerCase() && r.status !== 'completed');
+      if (!ex) {
+        ex = { id: uid(), studentId: st.studentId, studentName: st.name, email: st.email, requestedAt: new Date().toLocaleString(), otp: '', assignedPassword: '', status: 'requested', completedAt: '' };
+        reqs.unshift(ex);
+        writeJSON(STORAGE_KEYS.RESET_REQS, reqs);
+      }
+      document.getElementById('fp-verify-email').value = st.email;
+      const w = getAdminWindow();
+      box.innerHTML = ex.otp
+        ? `<span class="text-emerald-400 font-semibold">OTP Ready:</span> <strong class="font-mono text-accentGold">${escapeHTML(ex.otp)}</strong> • Assigned Pass: <strong class="font-mono text-accentCyan">${escapeHTML(ex.assignedPassword)}</strong>`
+        : `<span class="text-accentGold font-semibold">Request sent!</span> Admin availability: ${formatTime12(w.start)} – ${formatTime12(w.end)}.`;
+      showToast('Reset request sent to Admin');
+    }
+
+    function handleForgotVerifySubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById('fp-verify-email').value.trim().toLowerCase();
+      const otp = document.getElementById('fp-verify-otp').value.trim();
+      const newPass = document.getElementById('fp-verify-password').value;
+
+      const reqs = readJSON(STORAGE_KEYS.RESET_REQS, []);
+      const rIdx = reqs.findIndex((r) => r.email.toLowerCase() === email && r.status !== 'completed');
+      if (rIdx === -1 || !reqs[rIdx].otp) return showToast('No OTP issued by Admin yet.', 'error');
+      if (String(reqs[rIdx].otp) !== otp) return showToast('Invalid 6-digit OTP!', 'error');
+
+      const accounts = readJSON(STORAGE_KEYS.ACCOUNTS, []);
+      const aIdx = accounts.findIndex((a) => a.email.toLowerCase() === email);
+      if (aIdx === -1) return showToast('Student account not found.', 'error');
+
+      accounts[aIdx].password = newPass;
+      writeJSON(STORAGE_KEYS.ACCOUNTS, accounts);
+      reqs[rIdx].assignedPassword = newPass;
+      reqs[rIdx].status = 'completed';
+      reqs[rIdx].completedAt = new Date().toLocaleString();
+      writeJSON(STORAGE_KEYS.RESET_REQS, reqs);
+
+      setAuthMode('login');
+      document.getElementById('login-email').value = email;
+      showAuthBanner('Password updated! You can login now.', 'success');
+      showToast('Password reset complete!');
+    }
+
+    function verifyExistingSession() {
+      const raw = localStorage.getItem(STORAGE_KEYS.SESSION) || sessionStorage.getItem(STORAGE_KEYS.SESSION);
+      if (!raw) return enforceStrictAuthLock(true);
+      try {
+        const sess = JSON.parse(raw);
+        const accounts = readJSON(STORAGE_KEYS.ACCOUNTS, []);
+        const user = accounts.find((a) => a.studentId === sess.studentId && a.email.toLowerCase() === String(sess.email).toLowerCase());
+        if (!user || (user.status || 'pending').toLowerCase() !== 'approved') {
+          localStorage.removeItem(STORAGE_KEYS.SESSION);
+          sessionStorage.removeItem(STORAGE_KEYS.SESSION);
+          return enforceStrictAuthLock(true);
+        }
+        activeStudent = user;
+        studentData = loadStudentWorkspaceData(user.studentId);
+        mountAuthenticatedWorkspace();
+      } catch { enforceStrictAuthLock(true); }
+    }
+
+    function logoutStudent() {
+      localStorage.removeItem(STORAGE_KEYS.SESSION);
+      sessionStorage.removeItem(STORAGE_KEYS.SESSION);
+      activeStudent = null;
+      studentData = null;
+      destroyAllCharts();
+      document.getElementById('auth-status-banner').classList.add('hidden');
+      setAuthMode('login');
+      enforceStrictAuthLock(true);
+      showToast('Logged out', 'info');
+    }
+
+    function mountAuthenticatedWorkspace() {
+      enforceStrictAuthLock(false);
+      document.getElementById('topbar-student-name').textContent = activeStudent.name;
+      document.getElementById('topbar-student-meta').textContent = `${activeStudent.studentId} • APPROVED`;
+      document.getElementById('topbar-avatar').textContent = (activeStudent.name || 'S')[0].toUpperCase();
+      navigateTo('dashboard');
+    }
+
+    // =========================================================================
+    // SIDEBAR & NAVIGATION
+    // =========================================================================
+    function toggleSidebar(show) {
+      const sb = document.getElementById('sidebar');
+      const bd = document.getElementById('sidebar-backdrop');
+      if (show) { sb.classList.remove('-translate-x-full'); bd.classList.remove('hidden'); }
+      else { sb.classList.add('-translate-x-full'); bd.classList.add('hidden'); }
+    }
+
+    function renderSidebarMenu() {
+      const nav = document.getElementById('sidebar-modules');
+      nav.innerHTML = CORE_MODULES.map((m) => `
+        <button type="button" onclick="navigateTo('${m.id}')" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left transition ${
+          activeModule === m.id
+            ? 'bg-gradient-to-r from-accentBlue/25 to-accentCyan/15 text-accentCyan border border-accentCyan/35 font-semibold'
+            : 'text-textMuted hover:bg-slate-800/70 hover:text-white'
+        }">
+          <i data-lucide="${m.icon}" class="w-4 h-4 shrink-0"></i>
+          <span class="truncate">${m.label}</span>
+        </button>
+      `).join('');
+
+      const adminBtn = document.getElementById('sidebar-admin-btn');
+      const badge = document.getElementById('admin-badge-count');
+      adminBtn.className = activeModule === 'admin'
+        ? 'w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-bold border bg-accentGold/20 text-accentGold border-accentGold/50 transition'
+        : 'w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-bold border border-accentGold/30 bg-bgPanel/70 text-white hover:bg-bgPanel transition';
+      const pendingReqs = readJSON(STORAGE_KEYS.RESET_REQS, []).filter((r) => r.status !== 'completed').length;
+      badge.textContent = adminUnlocked ? (pendingReqs > 0 ? `${pendingReqs} REQ` : 'OPEN') : 'LOCKED';
+      lucide.createIcons();
+    }
+
+    function destroyAllCharts() {
+      Object.values(chartInstances).forEach((ch) => { try { ch.destroy(); } catch {} });
+      chartInstances = {};
+    }
+
+    function navigateTo(moduleId) {
+      activeModule = moduleId;
+      toggleSidebar(false);
+      destroyAllCharts();
+      renderSidebarMenu();
+      const found = [...CORE_MODULES, { id: 'admin', label: 'Admin Panel (Admin Only)' }].find((x) => x.id === moduleId);
+      document.getElementById('topbar-title').textContent = found ? found.label : 'Mission Dashboard';
+      const el = document.getElementById('module-container');
+      el.innerHTML = '';
+
+      switch (moduleId) {
+        case 'dashboard': renderDashboardModule(el); break;
+        case 'class11': renderClassModule(el, 11); break;
+        case 'class12': renderClassModule(el, 12); break;
+        case 'lectures': renderLecturesModule(el); break;
+        case 'dpps': renderDppsModule(el); break;
+        case 'pyqs': renderPyqsModule(el); break;
+        case 'planner': renderPlannerModule(el); break;
+        case 'backlog': renderBacklogModule(el); break;
+        case 'revisions': renderRevisionsModule(el); break;
+        case 'formulas': renderFormulasModule(el); break;
+        case 'errors': renderErrorsModule(el); break;
+        case 'dependencies': renderDependenciesModule(el); break;
+        case 'heatmap': renderHeatmapModule(el); break;
+        case 'tests': renderTestsModule(el); break;
+        case 'analytics': renderAnalyticsModule(el); break;
+        case 'reports': renderReportsModule(el); break;
+        case 'backup': renderBackupModule(el); break;
+        case 'admin': renderAdminPanelModule(el); break;
+        default: renderDashboardModule(el);
+      }
+      lucide.createIcons();
+    }
+
+    function getSubjectProgress(subj) {
+      const all = [...(studentData.chapters11 || []), ...(studentData.chapters12 || [])].filter((c) => c.subject === subj);
+      return all.length ? Math.round(all.reduce((s, c) => s + Number(c.progress || 0), 0) / all.length) : 0;
+    }
+
+    function getStudentMessages() {
+      const all = readJSON(STORAGE_KEYS.MESSAGES, []);
+      if (!activeStudent) return [];
+      return all.filter((m) => m.targetType === 'all' || (m.targetEmail && m.targetEmail.toLowerCase() === activeStudent.email.toLowerCase()));
+    }
+
+    // =========================================================================
+    // CLASSIC BOX-GRID MISSION DASHBOARD
+    // =========================================================================
+    function renderDashboardModule(el) {
+      const pProg = getSubjectProgress('Physics');
+      const cProg = getSubjectProgress('Chemistry');
+      const mProg = getSubjectProgress('Maths');
+      const doneLec = (studentData.lectures || []).filter((l) => l.status === 'Completed').length;
+      const dppSolved = (studentData.dpps || []).reduce((s, d) => s + Number(d.solved || 0), 0);
+      const avgTest = (studentData.tests || []).length
+        ? Math.round(studentData.tests.reduce((a, t) => a + t.physics + t.chemistry + t.maths, 0) / studentData.tests.length)
+        : 0;
+      const inbox = getStudentMessages();
+      const boxModules = CORE_MODULES.filter((m) => m.id !== 'dashboard');
+
+      el.innerHTML = `
+        <!-- Top Welcome Banner -->
+        <div class="panel-card rounded-2xl p-5 sm:p-6 bg-gradient-to-r from-bgPanel via-bgPanelLight to-bgPanel flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-widest text-accentCyan">Mission 500 • AIR Under 500</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-white mt-1">Welcome back, ${escapeHTML(activeStudent.name)}</h2>
+            <p class="text-xs sm:text-sm text-textMuted mt-1">Target: <strong class="text-accentGold">JEE Advanced 2028</strong> • Separate Physics, Chemistry &amp; Maths tracking</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <span class="px-3 py-1.5 rounded-xl bg-[#55A6FF]/15 border border-[#55A6FF]/30 text-[#55A6FF] text-xs font-bold">Physics ${pProg}%</span>
+            <span class="px-3 py-1.5 rounded-xl bg-[#54E1DC]/15 border border-[#54E1DC]/30 text-[#54E1DC] text-xs font-bold">Chemistry ${cProg}%</span>
+            <span class="px-3 py-1.5 rounded-xl bg-[#D8B45A]/15 border border-[#D8B45A]/30 text-[#D8B45A] text-xs font-bold">Maths ${mProg}%</span>
+          </div>
+        </div>
+
+        <!-- Important Messages from Admin Banner -->
+        ${inbox.length > 0 ? `
+          <div class="panel-card rounded-2xl p-4 sm:p-5 border border-accentGold/40 bg-accentGold/5 space-y-2">
+            <h3 class="text-xs sm:text-sm font-bold text-accentGold flex items-center gap-2">
+              <i data-lucide="megaphone" class="w-4 h-4"></i> Important Messages from Admin (${inbox.length})
+            </h3>
+            <div class="space-y-2 max-h-36 overflow-y-auto pr-1">
+              ${inbox.slice(0, 4).map((msg) => `
+                <div class="p-3 rounded-xl bg-bgMain/90 border border-slate-800 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                  <div>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold mr-2 ${msg.targetType === 'all' ? 'bg-accentBlue/20 text-accentBlue' : 'bg-accentGold/20 text-accentGold'}">${msg.targetType === 'all' ? 'ALL' : 'DIRECT'}</span>
+                    <span class="text-white font-medium">${escapeHTML(msg.text)}</span>
+                  </div>
+                  <span class="text-[10px] text-textMuted shrink-0 font-mono">${escapeHTML(msg.sentAt)}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        ` : ''}
+
+        <!-- Summary Stats Row -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="panel-card rounded-2xl p-4 sm:p-5"><p class="text-xs text-textMuted">Target Exam</p><p class="text-lg sm:text-xl font-extrabold text-accentGold mt-1">JEE Adv 2028</p></div>
+          <div class="panel-card rounded-2xl p-4 sm:p-5"><p class="text-xs text-textMuted">Lectures Done</p><p class="text-2xl sm:text-3xl font-extrabold text-accentBlue mt-1">${doneLec}/${studentData.lectures.length}</p></div>
+          <div class="panel-card rounded-2xl p-4 sm:p-5"><p class="text-xs text-textMuted">DPPs Solved</p><p class="text-2xl sm:text-3xl font-extrabold text-accentCyan mt-1">${dppSolved}</p></div>
+          <div class="panel-card rounded-2xl p-4 sm:p-5"><p class="text-xs text-textMuted">Mock Score Avg</p><p class="text-2xl sm:text-3xl font-extrabold text-emerald-400 mt-1">${avgTest}</p></div>
+        </div>
+
+        <!-- Classic Features Box-Grid (All 16 Modules) -->
+        <div>
+          <h3 class="text-sm font-bold text-textMuted uppercase tracking-wider mb-3">All Preparation Modules</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            ${boxModules.map((m, idx) => `
+              <button type="button" onclick="navigateTo('${m.id}')" class="feature-box rounded-2xl p-5 text-left flex flex-col gap-3">
+                <div class="flex items-center justify-between w-full">
+                  <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:${m.color}20; color:${m.color}">
+                    <i data-lucide="${m.icon}" class="w-5 h-5"></i>
+                  </div>
+                  <span class="text-[10px] font-mono text-textMuted">#${String(idx + 1).padStart(2, '0')}</span>
+                </div>
+                <div>
+                  <h4 class="text-sm font-bold text-white">${m.label}</h4>
+                  <p class="text-xs text-textMuted mt-0.5">${m.desc}</p>
+                </div>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // CLASS 11 & 12 TRACKERS
+    // =========================================================================
+    function renderClassModule(el, clsNum) {
+      const key = clsNum === 11 ? 'chapters11' : 'chapters12';
+      const list = (studentData[key] || []).filter((c) => subjectFilter === 'All' || c.subject === subjectFilter);
+      el.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 class="text-lg font-bold">Class ${clsNum} Tracker (PCM)</h2>
+          <button type="button" onclick="openAddChapterModal(${clsNum})" class="px-4 py-2 rounded-xl bg-accentCyan text-slate-950 font-bold text-xs sm:text-sm">+ Add Chapter</button>
+        </div>
+        ${renderSubjectFilterBar(clsNum === 11 ? 'class11' : 'class12')}
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          ${list.map((ch) => `
+            <div class="panel-card rounded-2xl p-5 space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <div class="space-y-1">${subjectBadge(ch.subject)}<h3 class="text-sm font-bold text-white">${escapeHTML(ch.name)}</h3></div>
+                <button type="button" onclick="deleteChapter(${clsNum}, '${ch.id}')" class="p-1.5 rounded-lg hover:bg-red-500/20 text-red-400"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+              </div>
+              <div class="flex items-center gap-3">
+                <input type="range" min="0" max="100" value="${ch.progress}" onchange="updateChapterProgress(${clsNum}, '${ch.id}', this.value)" class="flex-1 accent-accentCyan" />
+                <span class="text-xs font-mono font-bold text-white w-10 text-right">${ch.progress}%</span>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+    function openAddChapterModal(clsNum) {
+      openGenericModal(`Add Class ${clsNum} Chapter`, `
+        <form onsubmit="saveChapter(event, ${clsNum})" class="space-y-4">
+          <div><label class="block text-xs text-textMuted mb-1">Subject</label><select id="ch-subj" class="input-field w-full rounded-xl px-3.5 py-2 text-sm"><option>Physics</option><option>Chemistry</option><option>Maths</option></select></div>
+          <div><label class="block text-xs text-textMuted mb-1">Chapter Name</label><input type="text" id="ch-name" required class="input-field w-full rounded-xl px-3.5 py-2 text-sm" /></div>
+          <div><label class="block text-xs text-textMuted mb-1">Completion (%)</label><input type="number" id="ch-prog" min="0" max="100" value="30" class="input-field w-full rounded-xl px-3.5 py-2 text-sm" /></div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-accentCyan text-slate-950 font-bold text-sm">Save Chapter</button>
+        </form>
+      `);
+    }
+    function saveChapter(e, clsNum) {
+      e.preventDefault();
+      studentData[clsNum === 11 ? 'chapters11' : 'chapters12'].unshift({
+        id: uid(), subject: document.getElementById('ch-subj').value,
+        name: document.getElementById('ch-name').value.trim(),
+        progress: Number(document.getElementById('ch-prog').value || 0),
+      });
+      recordDailyStudyActivity(1); closeGenericModal(); navigateTo(clsNum === 11 ? 'class11' : 'class12');
+    }
+    function updateChapterProgress(clsNum, id, val) {
+      const item = studentData[clsNum === 11 ? 'chapters11' : 'chapters12'].find((c) => c.id === id);
+      if (item) { item.progress = Number(val); recordDailyStudyActivity(1); navigateTo(clsNum === 11 ? 'class11' : 'class12'); }
+    }
+    function deleteChapter(clsNum, id) {
+      const key = clsNum === 11 ? 'chapters11' : 'chapters12';
+      studentData[key] = studentData[key].filter((c) => c.id !== id);
+      saveStudentWorkspaceData(); navigateTo(clsNum === 11 ? 'class11' : 'class12');
+    }
+
+    // =========================================================================
+    // LECTURES, DPPS, PYQS, PLANNER, BACKLOG, REVISIONS, FORMULAS, ERRORS
+    // =========================================================================
+    function renderLecturesModule(el) {
+      const list = (studentData.lectures || []).filter((l) => subjectFilter === 'All' || l.subject === subjectFilter);
+      el.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 class="text-lg font-bold">Lecture Manager (PCM)</h2>
+          <button type="button" onclick="openAddLectureModal()" class="px-4 py-2 rounded-xl bg-accentCyan text-slate-950 font-bold text-xs sm:text-sm">+ Add Lecture</button>
+        </div>
+        ${renderSubjectFilterBar('lectures')}
+        <div class="panel-card rounded-2xl overflow-x-auto">
+          <table class="w-full text-sm text-left min-w-[540px]">
+            <thead class="text-xs uppercase text-textMuted border-b border-slate-800">
+              <tr><th class="p-4">Subject</th><th class="p-4">Title</th><th class="p-4">Hours</th><th class="p-4">Status</th><th class="p-4">Actions</th></tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800/70">
+              ${list.map((l) => `
+                <tr>
+                  <td class="p-4">${subjectBadge(l.subject)}</td>
+                  <td class="p-4 font-medium">${escapeHTML(l.title)}</td>
+                  <td class="p-4 font-mono text-xs">${l.hours || 1.5}h</td>
+                  <td class="p-4"><span class="px-2.5 py-1 rounded-full text-xs font-bold ${l.status === 'Completed' ? 'bg-emerald-500/20 text-emerald-400' : 'bg-amber-500/20 text-amber-300'}">${escapeHTML(l.status)}</span></td>
+                  <td class="p-4 flex gap-2">
+                    <button type="button" onclick="toggleLecture('${l.id}')" class="px-2.5 py-1 rounded-lg bg-accentBlue/20 text-accentBlue text-xs font-semibold">Toggle</button>
+                    <button type="button" onclick="deleteLecture('${l.id}')" class="px-2.5 py-1 rounded-lg bg-red-500/20 text-red-400 text-xs font-semibold">Delete</button>
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+    function openAddLectureModal() {
+      openGenericModal('Add Lecture', `
+        <form onsubmit="saveLecture(event)" class="space-y-4">
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="block text-xs text-textMuted mb-1">Subject</label><select id="lec-subj" class="input-field w-full rounded-xl px-3.5 py-2 text-sm"><option>Physics</option><option>Chemistry</option><option>Maths</option></select></div>
+            <div><label class="block text-xs text-textMuted mb-1">Hours</label><input type="number" step="0.5" min="0.5" id="lec-hrs" value="1.5" class="input-field w-full rounded-xl px-3.5 py-2 text-sm" /></div>
+          </div>
+          <div><label class="block text-xs text-textMuted mb-1">Title</label><input type="text" id="lec-title" required class="input-field w-full rounded-xl px-3.5 py-2 text-sm" /></div>
+          <div><label class="block text-xs text-textMuted mb-1">Status</label><select id="lec-status" class="input-field w-full rounded-xl px-3.5 py-2 text-sm"><option>Completed</option><option>Backlog</option></select></div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-accentCyan text-slate-950 font-bold text-sm">Save Lecture</button>
+        </form>
+      `);
+    }
+    function saveLecture(e) {
+      e.preventDefault();
+      studentData.lectures.unshift({ id: uid(), subject: document.getElementById('lec-subj').value, title: document.getElementById('lec-title').value.trim(), hours: Number(document.getElementById('lec-hrs').value || 1.5), status: document.getElementById('lec-status').value });
+      recordDailyStudyActivity(1); closeGenericModal(); navigateTo('lectures');
+    }
+    function toggleLecture(id) {
+      const l = studentData.lectures.find((x) => x.id === id);
+      if (l) { l.status = l.status === 'Completed' ? 'Backlog' : 'Completed'; recordDailyStudyActivity(1); navigateTo('lectures'); }
+    }
+    function deleteLecture(id) {
+      studentData.lectures = studentData.lectures.filter((x) => x.id !== id);
+      saveStudentWorkspaceData(); navigateTo('lectures');
+    }
+
+    function renderDppsModule(el) {
+      const list = (studentData.dpps || []).filter((d) => subjectFilter === 'All' || d.subject === subjectFilter);
+      el.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 class="text-lg font-bold">DPP Manager (PCM)</h2>
+          <button type="button" onclick="openAddDppModal()" class="px-4 py-2 rounded-xl bg-accentCyan text-slate-950 font-bold text-xs sm:text-sm">+ Add DPP</button>
+        </div>
+        ${renderSubjectFilterBar('dpps')}
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          ${list.map((d) => `
+            <div class="panel-card rounded-2xl p-5 flex items-center justify-between gap-3">
+              <div class="space-y-1">${subjectBadge(d.subject)}<h3 class="text-sm font-bold text-white">${escapeHTML(d.title)}</h3><p class="text-xs text-textMuted">Solved: <strong class="text-accentCyan">${d.solved} / ${d.total}</strong></p></div>
+              <button type="button" onclick="studentData.dpps=studentData.dpps.filter(x=>x.id!=='${d.id}'); saveStudentWorkspaceData(); navigateTo('dpps')" class="p-2 rounded-xl bg-red-500/15 text-red-400"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+    function openAddDppModal() {
+      openGenericModal('Add DPP Sheet', `
+        <form onsubmit="saveDpp(event)" class="space-y-4">
+          <div><label class="block text-xs text-textMuted mb-1">Subject</label><select id="dpp-subj" class="input-field w-full rounded-xl px-3.5 py-2 text-sm"><option>Physics</option><option>Chemistry</option><option>Maths</option></select></div>
+          <div><label class="block text-xs text-textMuted mb-1">Title</label><input type="text" id="dpp-title" required class="input-field w-full rounded-xl px-3.5 py-2 text-sm" /></div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="block text-xs text-textMuted mb-1">Solved</label><input type="number" id="dpp-solved" min="0" value="10" class="input-field w-full rounded-xl px-3.5 py-2 text-sm" /></div>
+            <div><label class="block text-xs text-textMuted mb-1">Total</label><input type="number" id="dpp-total" min="1" value="15" class="input-field w-full rounded-xl px-3.5 py-2 text-sm" /></div>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-accentCyan text-slate-950 font-bold text-sm">Save DPP</button>
+        </form>
+      `);
+    }
+    function saveDpp(e) {
+      e.preventDefault();
+      studentData.dpps.unshift({ id: uid(), subject: document.getElementById('dpp-subj').value, title: document.getElementById('dpp-title').value.trim(), solved: Number(document.getElementById('dpp-solved').value || 0), total: Number(document.getElementById('dpp-total').value || 1) });
+      recordDailyStudyActivity(1); closeGenericModal(); navigateTo('dpps');
+    }
+
+    function renderPyqsModule(el) {
+      const list = (studentData.pyqs || []).filter((p) => subjectFilter === 'All' || p.subject === subjectFilter);
+      el.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 class="text-lg font-bold">PYQ Tracker (PCM)</h2>
+          <button type="button" onclick="openAddPyqModal()" class="px-4 py-2 rounded-xl bg-accentCyan text-slate-950 font-bold text-xs sm:text-sm">+ Add PYQ Set</button>
+        </div>
+        ${renderSubjectFilterBar('pyqs')}
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          ${list.map((p) => `
+            <div class="panel-card rounded-2xl p-5 flex items-center justify-between gap-3">
+              <div class="space-y-1">
+                <div class="flex gap-2 items-center">${subjectBadge(p.subject)}<span class="text-[11px] text-accentGold font-semibold">${escapeHTML(p.exam)}</span></div>
+                <h3 class="text-sm font-bold text-white">${escapeHTML(p.chapter)}</h3>
+                <p class="text-xs text-textMuted">Solved: <strong class="text-accentCyan">${p.solved} / ${p.total}</strong></p>
+              </div>
+              <button type="button" onclick="studentData.pyqs=studentData.pyqs.filter(x=>x.id!=='${p.id}'); saveStudentWorkspaceData(); navigateTo('pyqs')" class="p-2 rounded-xl bg-red-500/15 text-red-400"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+    function openAddPyqModal() {
+      openGenericModal('Add PYQ Set', `
+        <form onsubmit="savePyq(event)" class="space-y-4">
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="block text-xs text-textMuted mb-1">Exam</label><select id="pyq-exam" class="input-field w-full rounded-xl px-3.5 py-2 text-sm"><option>JEE Advanced</option><option>JEE Main</option></select></div>
+            <div><label class="block text-xs text-textMuted mb-1">Subject</label><select id="pyq-subj" class="input-field w-full rounded-xl px-3.5 py-2 text-sm"><option>Physics</option><option>Chemistry</option><option>Maths</option></select></div>
+          </div>
+          <div><label class="block text-xs text-textMuted mb-1">Chapter</label><input type="text" id="pyq-ch" required class="input-field w-full rounded-xl px-3.5 py-2 text-sm" /></div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="block text-xs text-textMuted mb-1">Solved</label><input type="number" id="pyq-solved" min="0" value="10" class="input-field w-full rounded-xl px-3.5 py-2 text-sm" /></div>
+            <div><label class="block text-xs text-textMuted mb-1">Total</label><input type="number" id="pyq-total" min="1" value="20" class="input-field w-full rounded-xl px-3.5 py-2 text-sm" /></div>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-accentCyan text-slate-950 font-bold text-sm">Save PYQ</button>
+        </form>
+      `);
+    }
+    function savePyq(e) {
+      e.preventDefault();
+      studentData.pyqs.unshift({ id: uid(), exam: document.getElementById('pyq-exam').value, subject: document.getElementById('pyq-subj').value, chapter: document.getElementById('pyq-ch').value.trim(), solved: Number(document.getElementById('pyq-solved').value || 0), total: Number(document.getElementById('pyq-total').value || 1) });
+      recordDailyStudyActivity(1); closeGenericModal(); navigateTo('pyqs');
+    }
+
+    function renderPlannerModule(el) {
+      const list = (studentData.tasks || []).filter((t) => subjectFilter === 'All' || t.subject === subjectFilter);
+      el.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 class="text-lg font-bold">Smart Planner</h2>
+          <button type="button" onclick="openAddTaskModal()" class="px-4 py-2 rounded-xl bg-accentCyan text-slate-950 font-bold text-xs sm:text-sm">+ Add Task</button>
+        </div>
+        ${renderSubjectFilterBar('planner')}
+        <div class="space-y-3">
+          ${list.map((t) => `
+            <div class="panel-card rounded-2xl p-4 flex items-center justify-between gap-3">
+              <label class="flex items-center gap-3 cursor-pointer flex-1 min-w-0">
+                <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTask('${t.id}')" class="w-4 h-4 accent-accentCyan rounded shrink-0" />
+                <span class="text-sm font-medium truncate ${t.done ? 'line-through text-textMuted' : 'text-white'}">${escapeHTML(t.title)}</span>
+              </label>
+              <div class="flex items-center gap-2 shrink-0">
+                ${subjectBadge(t.subject)}
+                <button type="button" onclick="studentData.tasks=studentData.tasks.filter(x=>x.id!=='${t.id}'); saveStudentWorkspaceData(); navigateTo('planner')" class="p-1.5 rounded-lg hover:bg-red-500/20 text-red-400"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+    function openAddTaskModal() {
+      openGenericModal('Add Planner Task', `
+        <form onsubmit="saveTask(event)" class="space-y-4">
+          <div><label class="block text-xs text-textMuted mb-1">Subject</label><select id="tk-subj" class="input-field w-full rounded-xl px-3.5 py-2 text-sm"><option>Physics</option><option>Chemistry</option><option>Maths</option></select></div>
+          <div><label class="block text-xs text-textMuted mb-1">Task Title</label><input type="text" id="tk-title" required class="input-field w-full rounded-xl px-3.5 py-2 text-sm" /></div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-accentCyan text-slate-950 font-bold text-sm">Add Task</button>
+        </form>
+      `);
+    }
+    function saveTask(e) {
+      e.preventDefault();
+      studentData.tasks.unshift({ id: uid(), subject: document.getElementById('tk-subj').value, title: document.getElementById('tk-title').value.trim(), done: false });
+      recordDailyStudyActivity(1); closeGenericModal(); navigateTo('planner');
+    }
+    function toggleTask(id) {
+      const t = studentData.tasks.find((x) => x.id === id);
+      if (t) { t.done = !t.done; recordDailyStudyActivity(1); navigateTo('planner'); }
+    }
+
+    function renderBacklogModule(el) {
+      const rows = SUBJECTS.map((subj) => {
+        const items = (studentData.lectures || []).filter((l) => l.subject === subj && l.status === 'Backlog');
+        const hrs = items.reduce((s, l) => s + Number(l.hours || 1.5), 0);
+        return { subj, count: items.length, hrs, days: Math.ceil(hrs / 3) };
+      });
+      el.innerHTML = `
+        <h2 class="text-lg font-bold">Backlog Calculator (PCM)</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          ${rows.map((r) => `
+            <div class="panel-card rounded-2xl p-5 space-y-2">
+              ${subjectBadge(r.subj)}
+              <p class="text-3xl font-extrabold text-white mt-1">${r.hrs.toFixed(1)} hrs</p>
+              <p class="text-xs text-textMuted">${r.count} backlog lecture(s)</p>
+              <p class="text-xs text-accentGold font-semibold">Est. Recovery: ${r.days} day(s) @ 3h/day</p>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderRevisionsModule(el) {
+      const list = (studentData.revisions || []).filter((r) => subjectFilter === 'All' || r.subject === subjectFilter);
+      el.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 class="text-lg font-bold">Revision Manager (PCM)</h2>
+          <button type="button" onclick="openAddRevisionModal()" class="px-4 py-2 rounded-xl bg-accentCyan text-slate-950 font-bold text-xs sm:text-sm">+ Schedule Revision</button>
+        </div>
+        ${renderSubjectFilterBar('revisions')}
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          ${list.map((r) => `
+            <div class="panel-card rounded-2xl p-5 flex items-center justify-between gap-3">
+              <div class="space-y-1">${subjectBadge(r.subject)}<h3 class="text-sm font-bold text-white">${escapeHTML(r.chapter)}</h3><p class="text-xs text-textMuted">${escapeHTML(r.cycle)} • Confidence: <strong class="text-emerald-400">${r.confidence}%</strong></p></div>
+              <button type="button" onclick="toggleRevisionDone('${r.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold ${r.done ? 'bg-emerald-500/20 text-emerald-400' : 'bg-accentBlue/20 text-accentBlue'}">${r.done ? 'Done ✓' : 'Mark Done'}</button>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+    function openAddRevisionModal() {
+      openGenericModal('Schedule Revision', `
+        <form onsubmit="saveRevision(event)" class="space-y-4">
+          <div><label class="block text-xs text-textMuted mb-1">Subject</label><select id="rv-subj" class="input-field w-full rounded-xl px-3.5 py-2 text-sm"><option>Physics</option><option>Chemistry</option><option>Maths</option></select></div>
+          <div><label class="block text-xs text-textMuted mb-1">Chapter</label><input type="text" id="rv-ch" required class="input-field w-full rounded-xl px-3.5 py-2 text-sm" /></div>
+          <div><label class="block text-xs text-textMuted mb-1">Cycle</label><input type="text" id="rv-cyc" value="Rev 1 (3d)" class="input-field w-full rounded-xl px-3.5 py-2 text-sm" /></div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-accentCyan text-slate-950 font-bold text-sm">Save Revision</button>
+        </form>
+      `);
+    }
+    function saveRevision(e) {
+      e.preventDefault();
+      studentData.revisions.unshift({ id: uid(), subject: document.getElementById('rv-subj').value, chapter: document.getElementById('rv-ch').value.trim(), cycle: document.getElementById('rv-cyc').value.trim() || 'Rev 1', confidence: 75, done: false });
+      recordDailyStudyActivity(1); closeGenericModal(); navigateTo('revisions');
+    }
+    function toggleRevisionDone(id) {
+      const r = studentData.revisions.find((x) => x.id === id);
+      if (r) { r.done = !r.done; recordDailyStudyActivity(1); navigateTo('revisions'); }
+    }
+
+    function renderFormulasModule(el) {
+      const q = formulaSearch.trim().toLowerCase();
+      const list = (studentData.formulas || []).filter((f) => (subjectFilter === 'All' || f.subject === subjectFilter) && (!q || f.title.toLowerCase().includes(q) || f.formula.toLowerCase().includes(q)));
+      el.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 class="text-lg font-bold">Formula Bank (PCM)</h2>
+          <button type="button" onclick="openAddFormulaModal()" class="px-4 py-2 rounded-xl bg-accentCyan text-slate-950 font-bold text-xs sm:text-sm">+ Add Formula</button>
+        </div>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          ${renderSubjectFilterBar('formulas')}
+          <input type="text" value="${escapeHTML(formulaSearch)}" oninput="formulaSearch=this.value; navigateTo('formulas')" placeholder="Search formula..." class="input-field rounded-xl px-3.5 py-2 text-xs sm:w-64" />
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          ${list.map((f) => `
+            <div class="panel-card rounded-2xl p-5 space-y-2">${subjectBadge(f.subject)}<h3 class="text-sm font-bold text-white">${escapeHTML(f.title)}</h3><p class="font-mono text-xs p-3 rounded-xl bg-bgMain border border-slate-800 text-accentCyan">${escapeHTML(f.formula)}</p></div>
+          `).join('')}
+        </div>
+      `;
+    }
+    function openAddFormulaModal() {
+      openGenericModal('Add Formula', `
+        <form onsubmit="saveFormula(event)" class="space-y-4">
+          <div><label class="block text-xs text-textMuted mb-1">Subject</label><select id="fm-subj" class="input-field w-full rounded-xl px-3.5 py-2 text-sm"><option>Physics</option><option>Chemistry</option><option>Maths</option></select></div>
+          <div><label class="block text-xs text-textMuted mb-1">Title</label><input type="text" id="fm-title" required class="input-field w-full rounded-xl px-3.5 py-2 text-sm" /></div>
+          <div><label class="block text-xs text-textMuted mb-1">Formula</label><input type="text" id="fm-eq" required class="input-field w-full rounded-xl px-3.5 py-2 text-sm font-mono" /></div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-accentCyan text-slate-950 font-bold text-sm">Save Formula</button>
+        </form>
+      `);
+    }
+    function saveFormula(e) {
+      e.preventDefault();
+      studentData.formulas.unshift({ id: uid(), subject: document.getElementById('fm-subj').value, title: document.getElementById('fm-title').value.trim(), formula: document.getElementById('fm-eq').value.trim() });
+      recordDailyStudyActivity(1); closeGenericModal(); navigateTo('formulas');
+    }
+
+    function renderErrorsModule(el) {
+      const list = (studentData.errors || []).filter((e) => subjectFilter === 'All' || e.subject === subjectFilter);
+      el.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 class="text-lg font-bold">Error Notebook (PCM)</h2>
+          <button type="button" onclick="openAddErrorModal()" class="px-4 py-2 rounded-xl bg-accentCyan text-slate-950 font-bold text-xs sm:text-sm">+ Log Mistake</button>
+        </div>
+        ${renderSubjectFilterBar('errors')}
+        <div class="space-y-3">
+          ${list.map((er) => `
+            <div class="panel-card rounded-2xl p-5 space-y-1.5">
+              <div class="flex items-center gap-2">${subjectBadge(er.subject)}<span class="text-xs text-textMuted">${escapeHTML(er.topic)}</span></div>
+              <p class="text-sm font-semibold text-white">${escapeHTML(er.mistake)}</p>
+              <p class="text-xs text-emerald-400">Fix: ${escapeHTML(er.fix)}</p>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+    function openAddErrorModal() {
+      openGenericModal('Log Error Entry', `
+        <form onsubmit="saveError(event)" class="space-y-4">
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="block text-xs text-textMuted mb-1">Subject</label><select id="er-subj" class="input-field w-full rounded-xl px-3.5 py-2 text-sm"><option>Physics</option><option>Chemistry</option><option>Maths</option></select></div>
+            <div><label class="block text-xs text-textMuted mb-1">Topic</label><input type="text" id="er-topic" required class="input-field w-full rounded-xl px-3.5 py-2 text-sm" /></div>
+          </div>
+          <div><label class="block text-xs text-textMuted mb-1">Mistake</label><input type="text" id="er-mis" required class="input-field w-full rounded-xl px-3.5 py-2 text-sm" /></div>
+          <div><label class="block text-xs text-textMuted mb-1">Fix / Takeaway</label><input type="text" id="er-fix" required class="input-field w-full rounded-xl px-3.5 py-2 text-sm" /></div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-accentCyan text-slate-950 font-bold text-sm">Save Entry</button>
+        </form>
+      `);
+    }
+    function saveError(e) {
+      e.preventDefault();
+      studentData.errors.unshift({ id: uid(), subject: document.getElementById('er-subj').value, topic: document.getElementById('er-topic').value.trim(), mistake: document.getElementById('er-mis').value.trim(), fix: document.getElementById('er-fix').value.trim() });
+      recordDailyStudyActivity(1); closeGenericModal(); navigateTo('errors');
+    }
+
+    function renderDependenciesModule(el) {
+      const list = (studentData.dependencies || []).filter((d) => subjectFilter === 'All' || d.subject === subjectFilter);
+      el.innerHTML = `
+        <h2 class="text-lg font-bold">Chapter Dependency Map</h2>
+        ${renderSubjectFilterBar('dependencies')}
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          ${list.map((d) => `
+            <div class="panel-card rounded-2xl p-5 space-y-2">${subjectBadge(d.subject)}<div class="text-xs font-bold text-white">${escapeHTML(d.prereq)} <span class="text-accentCyan">→</span> ${escapeHTML(d.target)}</div><p class="text-xs text-textMuted">${escapeHTML(d.note)}</p></div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderHeatmapModule(el) {
+      const logs = studentData.studyLogs || {};
+      const cells = [];
+      for (let i = 27; i >= 0; i--) {
+        const dt = new Date(); dt.setDate(dt.getDate() - i);
+        const key = dt.toISOString().split('T')[0];
+        const count = logs[key] || 0;
+        const bg = count === 0 ? 'bg-slate-800/80' : count < 3 ? 'bg-accentBlue/40' : count < 5 ? 'bg-accentCyan/70' : 'bg-emerald-400 text-slate-950';
+        cells.push(`<div title="${key}: ${count}" class="h-10 rounded-lg ${bg} border border-slate-700/40 flex items-center justify-center text-xs font-mono font-bold">${count}</div>`);
+      }
+      el.innerHTML = `
+        <div class="panel-card rounded-2xl p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-lg font-bold">Study Heatmap (Last 28 Days)</h2>
+            <button type="button" onclick="recordDailyStudyActivity(1); navigateTo('heatmap'); showToast('Logged +1 activity today')" class="px-4 py-2 rounded-xl bg-accentCyan text-slate-950 font-bold text-xs">+ Log Study Activity</button>
+          </div>
+          <div class="grid grid-cols-7 gap-2">${cells.join('')}</div>
+        </div>
+      `;
+    }
+
+    function renderTestsModule(el) {
+      const list = studentData.tests || [];
+      el.innerHTML = `
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-bold">Test Manager (PCM Breakdown)</h2>
+          <button type="button" onclick="openAddTestModal()" class="px-4 py-2 rounded-xl bg-accentCyan text-slate-950 font-bold text-xs sm:text-sm">+ Log Mock Test</button>
+        </div>
+        <div class="panel-card rounded-2xl overflow-x-auto">
+          <table class="w-full text-sm text-left min-w-[600px]">
+            <thead class="text-xs uppercase text-textMuted border-b border-slate-800">
+              <tr><th class="p-4">Test</th><th class="p-4 text-[#55A6FF]">Physics</th><th class="p-4 text-[#54E1DC]">Chemistry</th><th class="p-4 text-[#D8B45A]">Maths</th><th class="p-4">Total</th><th class="p-4">Date</th></tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800/70">
+              ${list.map((t) => `
+                <tr>
+                  <td class="p-4 font-semibold">${escapeHTML(t.name)}</td>
+                  <td class="p-4 font-mono text-[#55A6FF]">${t.physics}</td>
+                  <td class="p-4 font-mono text-[#54E1DC]">${t.chemistry}</td>
+                  <td class="p-4 font-mono text-[#D8B45A]">${t.maths}</td>
+                  <td class="p-4 font-mono font-bold text-white">${t.physics + t.chemistry + t.maths} / ${t.maxScore}</td>
+                  <td class="p-4 text-xs text-textMuted">${escapeHTML(t.date)}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+    function openAddTestModal() {
+      openGenericModal('Log Mock Test (PCM)', `
+        <form onsubmit="saveTest(event)" class="space-y-4">
+          <div><label class="block text-xs text-textMuted mb-1">Test Name</label><input type="text" id="ts-name" required class="input-field w-full rounded-xl px-3.5 py-2 text-sm" /></div>
+          <div class="grid grid-cols-3 gap-3">
+            <div><label class="block text-xs text-[#55A6FF] mb-1">Physics</label><input type="number" id="ts-p" required value="75" class="input-field w-full rounded-xl px-3.5 py-2 text-sm" /></div>
+            <div><label class="block text-xs text-[#54E1DC] mb-1">Chemistry</label><input type="number" id="ts-c" required value="70" class="input-field w-full rounded-xl px-3.5 py-2 text-sm" /></div>
+            <div><label class="block text-xs text-[#D8B45A] mb-1">Maths</label><input type="number" id="ts-m" required value="72" class="input-field w-full rounded-xl px-3.5 py-2 text-sm" /></div>
+          </div>
+          <div><label class="block text-xs text-textMuted mb-1">Max Score</label><input type="number" id="ts-max" value="300" class="input-field w-full rounded-xl px-3.5 py-2 text-sm" /></div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-accentCyan text-slate-950 font-bold text-sm">Save Test</button>
+        </form>
+      `);
+    }
+    function saveTest(e) {
+      e.preventDefault();
+      studentData.tests.push({ id: uid(), name: document.getElementById('ts-name').value.trim(), physics: Number(document.getElementById('ts-p').value || 0), chemistry: Number(document.getElementById('ts-c').value || 0), maths: Number(document.getElementById('ts-m').value || 0), maxScore: Number(document.getElementById('ts-max').value || 300), date: todayISO() });
+      recordDailyStudyActivity(1); closeGenericModal(); navigateTo('tests');
+    }
+
+    function renderAnalyticsModule(el) {
+      el.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="panel-card rounded-2xl p-6 space-y-4"><h2 class="text-base font-bold">Syllabus Mastery (PCM)</h2><div class="h-64"><canvas id="pcmBarChart"></canvas></div></div>
+          <div class="panel-card rounded-2xl p-6 space-y-4"><h2 class="text-base font-bold">Mock Test PCM Trend</h2><div class="h-64"><canvas id="pcmLineChart"></canvas></div></div>
+        </div>
+      `;
+      chartInstances.bar = new Chart(document.getElementById('pcmBarChart'), {
+        type: 'bar',
+        data: { labels: ['Physics', 'Chemistry', 'Maths'], datasets: [{ label: 'Mastery %', data: [getSubjectProgress('Physics'), getSubjectProgress('Chemistry'), getSubjectProgress('Maths')], backgroundColor: ['#55A6FF', '#54E1DC', '#D8B45A'], borderRadius: 10 }] },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { max: 100, beginAtZero: true } } },
+      });
+      const tests = studentData.tests || [];
+      chartInstances.line = new Chart(document.getElementById('pcmLineChart'), {
+        type: 'line',
+        data: {
+          labels: tests.map((t) => t.name),
+          datasets: [
+            { label: 'Physics', data: tests.map((t) => t.physics), borderColor: '#55A6FF', tension: 0.3 },
+            { label: 'Chemistry', data: tests.map((t) => t.chemistry), borderColor: '#54E1DC', tension: 0.3 },
+            { label: 'Maths', data: tests.map((t) => t.maths), borderColor: '#D8B45A', tension: 0.3 },
+          ],
+        },
+        options: { responsive: true, maintainAspectRatio: false },
+      });
+    }
+
+    function renderReportsModule(el) {
+      el.innerHTML = `
+        <div class="panel-card rounded-2xl p-6 space-y-4">
+          <div class="flex items-center justify-between gap-3">
+            <div><h2 class="text-lg font-bold">Student Progress Report</h2><p class="text-xs text-textMuted">${escapeHTML(activeStudent.name)} (${escapeHTML(activeStudent.studentId)})</p></div>
+            <button type="button" onclick="window.print()" class="no-print px-4 py-2 rounded-xl bg-accentBlue text-white text-xs sm:text-sm font-semibold">Print / Save PDF</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="p-4 rounded-xl bg-bgMain border border-slate-800"><p class="text-xs text-[#55A6FF] font-bold">Physics</p><p class="text-2xl font-bold">${getSubjectProgress('Physics')}%</p></div>
+            <div class="p-4 rounded-xl bg-bgMain border border-slate-800"><p class="text-xs text-[#54E1DC] font-bold">Chemistry</p><p class="text-2xl font-bold">${getSubjectProgress('Chemistry')}%</p></div>
+            <div class="p-4 rounded-xl bg-bgMain border border-slate-800"><p class="text-xs text-[#D8B45A] font-bold">Maths</p><p class="text-2xl font-bold">${getSubjectProgress('Maths')}%</p></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderBackupModule(el) {
+      const jsonStr = JSON.stringify({ account: activeStudent, data: studentData }, null, 2);
+      el.innerHTML = `
+        <div class="panel-card rounded-2xl p-6 space-y-4">
+          <h2 class="text-lg font-bold">Backup &amp; Restore (JSON)</h2>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="downloadBackup()" class="px-4 py-2 rounded-xl bg-accentCyan text-slate-950 font-bold text-xs sm:text-sm">Export JSON</button>
+            <button type="button" onclick="importBackup()" class="px-4 py-2 rounded-xl bg-accentBlue text-white font-semibold text-xs sm:text-sm">Import JSON</button>
+          </div>
+          <textarea id="backup-area" rows="10" class="input-field w-full rounded-xl p-3.5 text-xs font-mono">${escapeHTML(jsonStr)}</textarea>
+        </div>
+      `;
+    }
+    function downloadBackup() {
+      const blob = new Blob([JSON.stringify({ account: activeStudent, data: studentData }, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = `examprep2028_${activeStudent.studentId}_${todayISO()}.json`; a.click(); URL.revokeObjectURL(url);
+      showToast('Backup exported');
+    }
+    function importBackup() {
+      try {
+        const parsed = JSON.parse(document.getElementById('backup-area').value);
+        if (!parsed.data) return showToast('Invalid JSON format', 'error');
+        studentData = { ...createInitialStudentData(), ...parsed.data };
+        saveStudentWorkspaceData(); showToast('Data restored');
+      } catch (e) { showToast('Invalid JSON: ' + e.message, 'error'); }
+    }
+
+    // =========================================================================
+    // ADMIN PANEL (BOTTOM OF SIDEBAR)
+    // =========================================================================
+    function computeStudentStats(studentId) {
+      const d = readJSON('examprep2028_data_' + studentId, null);
+      if (!d) return { tasksDone: 0 };
+      return { tasksDone: (d.tasks || []).filter((t) => t.done).length };
+    }
+    function handleAdminUnlock(e) {
+      e.preventDefault();
+      if (document.getElementById('adm-pass-in').value === getAdminPassword()) {
+        adminUnlocked = true; renderSidebarMenu(); showToast('Admin Panel unlocked'); navigateTo('admin');
+      } else { showToast('Wrong Admin Passcode!', 'error'); }
+    }
+    function handleAdminPasswordChange(e) {
+      e.preventDefault();
+      const curr = document.getElementById('adm-curr').value;
+      const next = document.getElementById('adm-next').value.trim();
+      const conf = document.getElementById('adm-conf').value.trim();
+      if (curr !== getAdminPassword()) return showToast('Current password incorrect!', 'error');
+      if (next.length < 4 || next !== conf) return showToast('New passwords must match (min 4 chars).', 'error');
+      localStorage.setItem(STORAGE_KEYS.ADMIN_PASS, next);
+      showToast('Admin Password updated!');
+      navigateTo('admin');
+    }
+    function handleSaveAdminWindow(e) {
+      e.preventDefault();
+      const start = document.getElementById('adm-win-start').value;
+      const end = document.getElementById('adm-win-end').value;
+      writeJSON(STORAGE_KEYS.ADMIN_WINDOW, { start, end });
+      updateForgotAdminWindowBanner();
+      showToast(`Availability saved (${formatTime12(start)} – ${formatTime12(end)})`);
+    }
+    function handleSendAdminMessage(e) {
+      e.preventDefault();
+      const mode = document.getElementById('msg-mode').value;
+      const text = document.getElementById('msg-text').value.trim();
+      if (!text) return;
+      const accounts = readJSON(STORAGE_KEYS.ACCOUNTS, []);
+      const msgs = readJSON(STORAGE_KEYS.MESSAGES, []);
+      if (mode === 'all') {
+        msgs.unshift({ id: uid(), targetType: 'all', targetEmail: 'ALL', targetName: 'All Students', text, sentAt: todayISO() + ' ' + new Date().toTimeString().slice(0, 5) });
+        showToast('Broadcast sent to ALL students!');
+      } else {
+        const email = document.getElementById('msg-target-email').value;
+        const st = accounts.find((a) => a.email === email);
+        if (!st) return showToast('Select a valid student.', 'error');
+        msgs.unshift({ id: uid(), targetType: 'individual', targetEmail: st.email, targetName: st.name, text, sentAt: todayISO() + ' ' + new Date().toTimeString().slice(0, 5) });
+        showToast(`Message sent to ${st.name}`);
+      }
+      writeJSON(STORAGE_KEYS.MESSAGES, msgs); navigateTo('admin');
+    }
+    function deleteAdminMessage(id) {
+      writeJSON(STORAGE_KEYS.MESSAGES, readJSON(STORAGE_KEYS.MESSAGES, []).filter((m) => m.id !== id));
+      showToast('Message deleted', 'info'); navigateTo('admin');
+    }
+    function adminSetStatus(studentId, status) {
+      const accounts = readJSON(STORAGE_KEYS.ACCOUNTS, []);
+      const i = accounts.findIndex((a) => a.studentId === studentId);
+      if (i !== -1) { accounts[i].status = status; writeJSON(STORAGE_KEYS.ACCOUNTS, accounts); showToast(`Status: ${status}`); navigateTo('admin'); }
+    }
+    function adminRemoveStudent(studentId) {
+      openConfirmDialog('Remove Member?', 'Move this student to Left / Removed list?', () => {
+        const accounts = readJSON(STORAGE_KEYS.ACCOUNTS, []);
+        const i = accounts.findIndex((a) => a.studentId === studentId);
+        if (i === -1) return;
+        const [mem] = accounts.splice(i, 1); mem.removedAt = todayISO();
+        const removed = readJSON(STORAGE_KEYS.REMOVED, []); removed.unshift(mem);
+        writeJSON(STORAGE_KEYS.ACCOUNTS, accounts); writeJSON(STORAGE_KEYS.REMOVED, removed);
+        navigateTo('admin');
+      });
+    }
+    function adminRestoreStudent(studentId) {
+      const removed = readJSON(STORAGE_KEYS.REMOVED, []);
+      const i = removed.findIndex((a) => a.studentId === studentId);
+      if (i === -1) return;
+      const [mem] = removed.splice(i, 1); delete mem.removedAt; mem.status = 'approved';
+      const accounts = readJSON(STORAGE_KEYS.ACCOUNTS, []); accounts.push(mem);
+      writeJSON(STORAGE_KEYS.REMOVED, removed); writeJSON(STORAGE_KEYS.ACCOUNTS, accounts);
+      showToast('Student restored'); navigateTo('admin');
+    }
+    function adminIssueOtp(e, reqId) {
+      e.preventDefault();
+      const newPass = document.getElementById('otp-pass-' + reqId).value.trim();
+      if (newPass.length < 4) return showToast('Min 4 chars password required.', 'error');
+      const reqs = readJSON(STORAGE_KEYS.RESET_REQS, []);
+      const i = reqs.findIndex((r) => r.id === reqId);
+      if (i === -1) return;
+      const otp = String(Math.floor(100000 + Math.random() * 900000));
+      reqs[i].otp = otp; reqs[i].assignedPassword = newPass; reqs[i].status = 'otp_issued';
+      writeJSON(STORAGE_KEYS.RESET_REQS, reqs);
+      const accounts = readJSON(STORAGE_KEYS.ACCOUNTS, []);
+      const ai = accounts.findIndex((a) => a.email.toLowerCase() === reqs[i].email.toLowerCase());
+      if (ai !== -1) { accounts[ai].password = newPass; writeJSON(STORAGE_KEYS.ACCOUNTS, accounts); }
+      showToast(`Issued OTP ${otp} for ${reqs[i].email}`); navigateTo('admin');
+    }
+    function adminMarkReqDone(reqId) {
+      const reqs = readJSON(STORAGE_KEYS.RESET_REQS, []);
+      const i = reqs.findIndex((r) => r.id === reqId);
+      if (i !== -1) { reqs[i].status = 'completed'; reqs[i].completedAt = new Date().toLocaleString(); writeJSON(STORAGE_KEYS.RESET_REQS, reqs); renderSidebarMenu(); navigateTo('admin'); }
+    }
+
+    function renderAdminPanelModule(el) {
+      if (!adminUnlocked) {
+        el.innerHTML = `
+          <div class="max-w-md mx-auto mt-6 panel-card rounded-3xl p-6 sm:p-8 text-center space-y-5 fade-up">
+            <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-accentGold/15 border border-accentGold/40 text-accentGold mx-auto">
+              <i data-lucide="shield-lock" class="w-8 h-8"></i>
+            </div>
+            <div><h2 class="text-xl font-extrabold text-white">Admin Panel Locked</h2><p class="text-xs text-textMuted mt-1">Default passcode: <code class="text-accentCyan">ADMIN2028</code></p></div>
+            <form onsubmit="handleAdminUnlock(event)" class="space-y-4">
+              <input type="password" id="adm-pass-in" required placeholder="Enter Admin Passcode" class="input-field w-full rounded-xl px-4 py-2.5 text-sm text-center" />
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-accentBlue to-accentCyan text-slate-950 font-bold text-sm">Unlock Admin Panel</button>
+            </form>
+          </div>
+        `;
+        return;
+      }
+
+      const active = readJSON(STORAGE_KEYS.ACCOUNTS, []);
+      const left = readJSON(STORAGE_KEYS.REMOVED, []);
+      const reqs = readJSON(STORAGE_KEYS.RESET_REQS, []);
+      const msgs = readJSON(STORAGE_KEYS.MESSAGES, []);
+      const win = getAdminWindow();
+      const pendingCount = active.filter((a) => (a.status || 'pending') === 'pending').length;
+      const openReqs = reqs.filter((r) => r.status !== 'completed').length;
+
+      el.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div><h2 class="text-xl font-extrabold flex items-center gap-2"><i data-lucide="shield-check" class="w-5 h-5 text-accentGold"></i> Admin Panel</h2><p class="text-xs text-textMuted">Members, credentials, OTP resets, time window &amp; important messages</p></div>
+          <button type="button" onclick="adminUnlocked=false; navigateTo('admin')" class="px-3.5 py-2 rounded-xl bg-slate-800 text-xs font-semibold">Lock Admin Panel</button>
+        </div>
+
+        <!-- Summary Cards -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="panel-card rounded-2xl p-4"><p class="text-xs text-textMuted">Total Joined (Active)</p><p class="text-2xl font-extrabold text-accentCyan">${active.length}</p></div>
+          <div class="panel-card rounded-2xl p-4"><p class="text-xs text-textMuted">Pending Approval</p><p class="text-2xl font-extrabold text-accentGold">${pendingCount}</p></div>
+          <div class="panel-card rounded-2xl p-4"><p class="text-xs text-textMuted">Left / Removed</p><p class="text-2xl font-extrabold text-red-400">${left.length}</p></div>
+          <div class="panel-card rounded-2xl p-4"><p class="text-xs text-textMuted">Open Reset Requests</p><p class="text-2xl font-extrabold text-accentBlue">${openReqs}</p></div>
+        </div>
+
+        <!-- Admin Settings Row -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <form onsubmit="handleAdminPasswordChange(event)" class="panel-card rounded-2xl p-5 space-y-3">
+            <h3 class="text-sm font-bold text-accentCyan">Change Admin Password</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <input type="password" id="adm-curr" required placeholder="Current Pass" class="input-field rounded-xl px-3 py-2 text-xs" />
+              <input type="password" id="adm-next" required minlength="4" placeholder="New Pass" class="input-field rounded-xl px-3 py-2 text-xs" />
+              <input type="password" id="adm-conf" required minlength="4" placeholder="Confirm" class="input-field rounded-xl px-3 py-2 text-xs" />
+            </div>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-accentCyan text-slate-950 font-bold text-xs">Save Password</button>
+          </form>
+          <form onsubmit="handleSaveAdminWindow(event)" class="panel-card rounded-2xl p-5 space-y-3">
+            <h3 class="text-sm font-bold text-accentGold">Admin Availability Time Window</h3>
+            <div class="grid grid-cols-2 gap-3">
+              <div><label class="block text-[11px] text-textMuted mb-1">Start Time</label><input type="time" id="adm-win-start" value="${escapeHTML(win.start)}" required class="input-field w-full rounded-xl px-3 py-2 text-xs" /></div>
+              <div><label class="block text-[11px] text-textMuted mb-1">End Time</label><input type="time" id="adm-win-end" value="${escapeHTML(win.end)}" required class="input-field w-full rounded-xl px-3 py-2 text-xs" /></div>
+            </div>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-accentGold text-slate-950 font-bold text-xs">Save Time Window</button>
+          </form>
+        </div>
+
+        <!-- Tabs -->
+        <div class="flex flex-wrap gap-2">
+          ${[
+            ['active', `Joined / Active (${active.length})`],
+            ['left', `Left / Removed (${left.length})`],
+            ['forgot', `Forgot Password (${openReqs})`],
+            ['messages', `Important Messages (${msgs.length})`],
+          ].map(([id, label]) => `
+            <button type="button" onclick="adminTab='${id}'; navigateTo('admin')" class="px-3.5 py-2 rounded-xl text-xs font-bold border transition ${adminTab === id ? 'bg-accentBlue text-white border-accentBlue' : 'bg-bgPanel text-textMuted border-slate-700 hover:text-white'}">${label}</button>
+          `).join('')}
+        </div>
+
+        <div class="panel-card rounded-2xl p-5 overflow-x-auto">
+          ${adminTab === 'active' ? `
+            <table class="w-full text-xs text-left min-w-[820px]">
+              <thead class="text-[11px] uppercase text-textMuted border-b border-slate-800">
+                <tr><th class="py-2 pr-3">Name &amp; ID</th><th class="py-2 px-3">Email ID</th><th class="py-2 px-3">Password</th><th class="py-2 px-3">Status</th><th class="py-2 px-3">History</th><th class="py-2 pl-3">Actions</th></tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800/70">
+                ${active.map((m) => `
+                  <tr>
+                    <td class="py-3 pr-3 font-semibold">${escapeHTML(m.name)}<span class="block font-mono text-[10px] text-textMuted">${escapeHTML(m.studentId)}</span></td>
+                    <td class="py-3 px-3 text-accentCyan">${escapeHTML(m.email)}</td>
+                    <td class="py-3 px-3 font-mono text-accentGold">${escapeHTML(m.password)}</td>
+                    <td class="py-3 px-3 uppercase font-bold">${escapeHTML(m.status)}</td>
+                    <td class="py-3 px-3 text-textMuted">Join: ${escapeHTML(m.joinedAt)}<br/>Last: ${escapeHTML(m.lastActive || '—')} • Tasks: ${computeStudentStats(m.studentId).tasksDone}</td>
+                    <td class="py-3 pl-3 flex flex-wrap gap-1.5">
+                      ${m.status !== 'approved' ? `<button onclick="adminSetStatus('${m.studentId}','approved')" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-400 font-semibold">Approve</button>` : ''}
+                      ${m.status !== 'suspended' ? `<button onclick="adminSetStatus('${m.studentId}','suspended')" class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 font-semibold">Suspend</button>` : ''}
+                      <button onclick="adminRemoveStudent('${m.studentId}')" class="px-2.5 py-1 rounded-lg bg-red-500/20 text-red-400 font-semibold">Remove</button>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          ` : adminTab === 'left' ? `
+            <table class="w-full text-xs text-left min-w-[720px]">
+              <thead class="text-[11px] uppercase text-textMuted border-b border-slate-800">
+                <tr><th class="py-2 pr-3">Name &amp; ID</th><th class="py-2 px-3">Email ID</th><th class="py-2 px-3">Password</th><th class="py-2 px-3">Removed / History</th><th class="py-2 pl-3">Action</th></tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800/70">
+                ${left.length === 0 ? `<tr><td colspan="5" class="py-4 text-center text-textMuted">No left/removed members.</td></tr>` : left.map((m) => `
+                  <tr>
+                    <td class="py-3 pr-3 font-semibold">${escapeHTML(m.name)}<span class="block font-mono text-[10px] text-textMuted">${escapeHTML(m.studentId)}</span></td>
+                    <td class="py-3 px-3 text-accentCyan">${escapeHTML(m.email)}</td>
+                    <td class="py-3 px-3 font-mono text-accentGold">${escapeHTML(m.password)}</td>
+                    <td class="py-3 px-3 text-textMuted">Removed: ${escapeHTML(m.removedAt)} • Join: ${escapeHTML(m.joinedAt)}<br/>Last: ${escapeHTML(m.lastActive || '—')} • Tasks: ${computeStudentStats(m.studentId).tasksDone}</td>
+                    <td class="py-3 pl-3"><button onclick="adminRestoreStudent('${m.studentId}')" class="px-3 py-1 rounded-lg bg-accentBlue/20 text-accentBlue font-semibold">Restore</button></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          ` : adminTab === 'forgot' ? `
+            <table class="w-full text-xs text-left min-w-[720px]">
+              <thead class="text-[11px] uppercase text-textMuted border-b border-slate-800">
+                <tr><th class="py-2 pr-3">Email &amp; Date</th><th class="py-2 px-3">Status</th><th class="py-2 px-3">OTP / Assigned Pass</th><th class="py-2 pl-3">Actions</th></tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800/70">
+                ${reqs.length === 0 ? `<tr><td colspan="4" class="py-4 text-center text-textMuted">No forgot password requests.</td></tr>` : reqs.map((r) => `
+                  <tr>
+                    <td class="py-3 pr-3 text-accentCyan font-semibold">${escapeHTML(r.email)}<span class="block text-[10px] text-textMuted">${escapeHTML(r.requestedAt)}</span></td>
+                    <td class="py-3 px-3 uppercase font-bold">${escapeHTML(r.status)}</td>
+                    <td class="py-3 px-3 font-mono">OTP: <strong class="text-accentGold">${escapeHTML(r.otp || '—')}</strong><br/>Pass: <strong class="text-accentCyan">${escapeHTML(r.assignedPassword || '—')}</strong></td>
+                    <td class="py-3 pl-3">
+                      ${r.status !== 'completed' ? `
+                        <form onsubmit="adminIssueOtp(event,'${r.id}')" class="flex flex-wrap gap-1.5 items-center">
+                          <input id="otp-pass-${r.id}" required minlength="4" placeholder="New password" class="input-field rounded-lg px-2 py-1 text-xs w-28" />
+                          <button type="submit" class="px-2.5 py-1 rounded-lg bg-accentCyan/20 text-accentCyan font-semibold">Issue OTP &amp; Pass</button>
+                          <button type="button" onclick="adminMarkReqDone('${r.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-400 font-semibold">Mark Completed</button>
+                        </form>
+                      ` : `<span class="text-emerald-400 font-semibold">Completed</span>`}
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          ` : `
+            <div class="space-y-5">
+              <form onsubmit="handleSendAdminMessage(event)" class="grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
+                <div>
+                  <label class="block text-xs text-textMuted mb-1">Target</label>
+                  <select id="msg-mode" onchange="document.getElementById('msg-target-wrap').classList.toggle('hidden', this.value==='all')" class="input-field w-full rounded-xl px-3 py-2 text-xs">
+                    <option value="all">All Students (Broadcast)</option>
+                    <option value="individual">Individual Student</option>
+                  </select>
+                </div>
+                <div id="msg-target-wrap" class="hidden">
+                  <label class="block text-xs text-textMuted mb-1">Select Student</label>
+                  <select id="msg-target-email" class="input-field w-full rounded-xl px-3 py-2 text-xs">
+                    ${active.map((a) => `<option value="${escapeHTML(a.email)}">${escapeHTML(a.name)} (${escapeHTML(a.email)})</option>`).join('')}
+                  </select>
+                </div>
+                <div class="md:col-span-2">
+                  <label class="block text-xs text-textMuted mb-1">Important Message</label>
+                  <div class="flex gap-2">
+                    <input type="text" id="msg-text" required placeholder="Type important message..." class="input-field flex-1 rounded-xl px-3 py-2 text-xs" />
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-accentGold text-slate-950 font-bold text-xs shrink-0">Send</button>
+                  </div>
+                </div>
+              </form>
+              <div class="space-y-2">
+                ${msgs.map((m) => `
+                  <div class="p-3 rounded-xl bg-bgMain border border-slate-800 text-xs flex items-center justify-between gap-2">
+                    <div><span class="font-bold text-accentGold">[${m.targetType === 'all' ? 'ALL' : escapeHTML(m.targetName)}]</span> ${escapeHTML(m.text)} <span class="text-textMuted font-mono ml-2">${escapeHTML(m.sentAt)}</span></div>
+                    <button type="button" onclick="deleteAdminMessage('${m.id}')" class="text-red-400 hover:text-red-300 font-semibold shrink-0">Delete</button>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // BOOTSTRAP
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      seedDefaultsIfEmpty();
+      updateForgotAdminWindowBanner();
+      verifyExistingSession();
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
+```
